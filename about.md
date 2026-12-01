@@ -14,7 +14,7 @@ I'm **Jinbin Zhao (赵锦彬)**, online as **Lio Einaudi**. I work on LLM and mu
 
 ## Experience
 
-- **NIO (蔚来)** — Incoming Inference Systems Research Intern.
+- **NIO (蔚来)** — Inference Systems Research Intern, November 30, 2026 – present.
 - **Dexmal (原力灵机)**, embodied-AI startup — AI Infra Algorithm Intern, June 10 – November 23, 2026.
 
 ---
