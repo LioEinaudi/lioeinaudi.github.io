@@ -1,0 +1,69 @@
+{
+  "type": "architecture",
+  "dir": "LR",
+  "title": "ShardQ on preemptible GPUs",
+  "nodes": [
+    {
+      "id": "job",
+      "row": 0,
+      "col": 0,
+      "label": "Job registration",
+      "sub": "Model, tasks, lmms-eval Git revision",
+      "kind": "input"
+    },
+    {
+      "id": "sched",
+      "row": 0,
+      "col": 1,
+      "label": "Scheduler",
+      "sub": "Dynamic shard cutting & reclaim",
+      "focal": true
+    },
+    {
+      "id": "launcher",
+      "row": 1,
+      "col": 1,
+      "label": "Launcher",
+      "sub": "Cloud idle-GPU queue & liveness"
+    },
+    {
+      "id": "fs",
+      "row": 0,
+      "col": 2,
+      "label": "Shared FS ledger",
+      "sub": "Shard directories · atomic mkdir lease/",
+      "kind": "store",
+      "focal": true
+    },
+    {
+      "id": "workers",
+      "row": 1,
+      "col": 2,
+      "label": "58–74 preemptible GPUs",
+      "sub": "lmms-eval · weights resident"
+    },
+    {
+      "id": "merge",
+      "row": 0,
+      "col": 3,
+      "label": "Merge & verify",
+      "sub": "Checksum, dedup, coverage 0..5009",
+      "kind": "external"
+    }
+  ],
+  "edges": [
+    ["job", "sched", "register"],
+    ["sched", "fs", "stage shards"],
+    ["sched", "launcher", "request / check", "async"],
+    ["launcher", "workers", "launch", "async"],
+    ["workers", "fs", "mkdir lease/", "primary"],
+    ["workers", "fs", "records.jsonl + marker", "primary"],
+    ["fs", "sched", "heartbeat reclaim", "async"],
+    ["fs", "merge", "complete / partial"]
+  ],
+  "lang": "en",
+  "skin": "light",
+  "fonts": "system",
+  "eyebrow": "",
+  "legend": false
+}

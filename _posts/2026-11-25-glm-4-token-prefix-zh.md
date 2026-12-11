@@ -1,8 +1,10 @@
 ---
 layout: post
 title: ".Here 怎么让 GLM-4 的一致性测试误报？"
+description: "五个字符 .Here 如何触发 BPE 重分词导致 GLM-4 批不变测试误报，以及改用 token ID 前缀后如何将匹配率从 59/64 提升至 64/64（PR #53692）。"
 date: 2026-11-25
 lang: zh
+tags: [vLLM, 分词器, 确定性推理]
 permalink: /zh/2026/11/25/glm-4-token-prefix.html
 translation_url: /2026/11/25/glm-4-token-prefix.html
 ---
@@ -33,6 +35,8 @@ translation_url: /2026/11/25/glm-4-token-prefix.html
 decode 时，GLM 先生成了句点 `.`（13），下一步才生成 `Here`（8419）。句点一旦选中，就已经占掉序列里的一个位置。可重编码时，BPE tokenizer 一次看到整段字符串，正好能把 `.` 和后面的四个字母合并成词表里的单个 token（89329）。文本打出来都是 `.Here`，底层的切分早就变了。
 
 验证位置 11 时，重建的前缀第一次把 `.Here` 整段包了进去。decode 是在 `[…, 13, 8419]` 后面接着生成，prefill 却是在 `[…, 89329]` 后面接着生成。计算再确定，喂进去的前缀都不一样了，同一个模型也可能选出不同的下一个 token；后面几步即便碰巧选中了同一个 token，它的 logprob 对应的依然是两段不同的历史。
+
+{% include diagram.html name="glm4-token-prefix-divergence" alt="数据流图：对比 decode 路径生成 [13, 8419]、旧测试字符串重编码合并为 [89329] 导致 59/64 误报，以及 PR #53692 直接传 token ID 前缀恢复 64/64 精确匹配" caption="图 1：位置 11 出现分叉的原因——字符串拼接重编码把 '.'（13）与 'Here'（8419）合并为单个 token（89329），直接传递 token ID 前缀即可保持边界一致。" %}
 
 ## 只换前缀，重跑 64 个位置
 

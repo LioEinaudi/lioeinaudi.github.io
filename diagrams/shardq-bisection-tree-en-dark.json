@@ -1,0 +1,45 @@
+{
+  "type": "tree",
+  "dir": "TB",
+  "title": "Isolating sample 7",
+  "root": {
+    "label": "Shard 0–7",
+    "sub": "Retry limit hit → bisect",
+    "children": [
+      {
+        "label": "0–3",
+        "sub": "4 samples ✓ recovered"
+      },
+      {
+        "label": "4–7",
+        "sub": "Fails → bisect",
+        "children": [
+          {
+            "label": "4–5",
+            "sub": "2 samples ✓ recovered"
+          },
+          {
+            "label": "6–7",
+            "sub": "Fails → bisect",
+            "children": [
+              {
+                "label": "6",
+                "sub": "1 sample ✓ recovered"
+              },
+              {
+                "label": "7",
+                "sub": "Quarantined · missing_units: [7]",
+                "focal": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "lang": "en",
+  "skin": "dark",
+  "fonts": "system",
+  "eyebrow": "",
+  "legend": false
+}

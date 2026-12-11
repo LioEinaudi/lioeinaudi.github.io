@@ -3,13 +3,15 @@ layout: default
 ---
 <article class="post">
 
-  <header class="post-header">
+  <header class="post-header" data-reveal>
     <h1 class="post-title">{{ page.title | escape }}</h1>
   </header>
 
-  {%- include toc.html -%}
+  {%- unless page.toc == false -%}
+    {%- include toc.html -%}
+  {%- endunless -%}
 
-  <div class="post-content">
+  <div class="post-content" data-reveal>
     {{ content }}
   </div>
 

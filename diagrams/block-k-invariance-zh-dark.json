@@ -1,0 +1,64 @@
+{
+  "type": "data-flow",
+  "dir": "LR",
+  "title": "固定 K 维规约顺序",
+  "nodes": [
+    {
+      "id": "shape",
+      "row": 1,
+      "col": 0,
+      "label": "运行时 GEMM",
+      "sub": "(M, N, K)",
+      "kind": "input"
+    },
+    {
+      "id": "lookup",
+      "row": 1,
+      "col": 1,
+      "label": "按 M 分桶查表",
+      "sub": "初始化缓存 · 有序元组 ≤10 项 · 可安全追踪"
+    },
+    {
+      "id": "tune",
+      "row": 0,
+      "col": 2,
+      "label": "各桶独立调度",
+      "sub": "BLOCK_M, BLOCK_N, num_warps, num_stages"
+    },
+    {
+      "id": "pin",
+      "row": 1,
+      "col": 2,
+      "label": "固定 BLOCK_K",
+      "sub": "每个 (N, K) 跨 M 共享 · K 循环顺序固定",
+      "focal": true
+    },
+    {
+      "id": "kernel",
+      "row": 1,
+      "col": 3,
+      "label": "Triton 算子",
+      "sub": "matmul_kernel_persistent"
+    },
+    {
+      "id": "match",
+      "row": 1,
+      "col": 4,
+      "label": "logprob 逐位一致",
+      "sub": "不同批大小下的 FP32 结果"
+    }
+  ],
+  "edges": [
+    ["shape", "lookup"],
+    ["lookup", "tune"],
+    ["lookup", "pin", "", "primary"],
+    ["tune", "kernel"],
+    ["pin", "kernel", "", "primary"],
+    ["kernel", "match", "", "primary"]
+  ],
+  "lang": "zh-CN",
+  "skin": "dark",
+  "fonts": "system",
+  "eyebrow": "",
+  "legend": false
+}

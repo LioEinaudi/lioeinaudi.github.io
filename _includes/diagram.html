@@ -1,0 +1,10 @@
+{%- assign diagram_lang = page.lang | default: "en" -%}
+{%- assign dimensions = site.data.diagram_sizes[include.name][diagram_lang] -%}
+{%- capture diagram_path -%}{{ '/assets/diagrams/' | relative_url }}{{ include.name }}-{{ diagram_lang }}{%- endcapture -%}
+<figure class="diagram-figure" data-reveal>
+  <div class="diagram-frame" tabindex="0" role="region" aria-label="{{ include.alt | escape }}" style="--diagram-min-width: {{ dimensions[0] | times: 0.85 | round }}px">
+    <img class="diagram-img diagram-light" src="{{ diagram_path }}-light.svg" alt="{{ include.alt | escape }}" width="{{ dimensions[0] }}" height="{{ dimensions[1] }}" loading="lazy">
+    <!-- diagram-dark:start --><img class="diagram-img diagram-dark" src="{{ diagram_path }}-dark.svg" alt="{{ include.alt | escape }}" width="{{ dimensions[0] }}" height="{{ dimensions[1] }}" loading="lazy"><!-- diagram-dark:end -->
+  </div>
+  <figcaption>{{ include.caption | escape }} <a href="{{ diagram_path }}.html" target="_blank" rel="noopener">{{ site.data.i18n[diagram_lang].post.interactive_diagram }} <span aria-hidden="true">↗</span></a></figcaption>
+</figure>

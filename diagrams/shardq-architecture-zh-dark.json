@@ -1,0 +1,69 @@
+{
+  "type": "architecture",
+  "dir": "LR",
+  "title": "ShardQ 可抢占 GPU 调度",
+  "nodes": [
+    {
+      "id": "job",
+      "row": 0,
+      "col": 0,
+      "label": "任务注册",
+      "sub": "模型、任务、lmms-eval Git 版本",
+      "kind": "input"
+    },
+    {
+      "id": "sched",
+      "row": 0,
+      "col": 1,
+      "label": "调度器",
+      "sub": "动态切分与回收分片",
+      "focal": true
+    },
+    {
+      "id": "launcher",
+      "row": 1,
+      "col": 1,
+      "label": "启动器",
+      "sub": "云端闲置 GPU 队列与存活检查"
+    },
+    {
+      "id": "fs",
+      "row": 0,
+      "col": 2,
+      "label": "共享文件系统账本",
+      "sub": "分片目录 · 原子 mkdir lease/",
+      "kind": "store",
+      "focal": true
+    },
+    {
+      "id": "workers",
+      "row": 1,
+      "col": 2,
+      "label": "58–74 张可抢占 GPU",
+      "sub": "lmms-eval · 权重常驻显存"
+    },
+    {
+      "id": "merge",
+      "row": 0,
+      "col": 3,
+      "label": "合并校验",
+      "sub": "校验和、去重、覆盖 0..5009",
+      "kind": "external"
+    }
+  ],
+  "edges": [
+    ["job", "sched", "注册"],
+    ["sched", "fs", "准备分片"],
+    ["sched", "launcher", "申请 / 检查", "async"],
+    ["launcher", "workers", "启动", "async"],
+    ["workers", "fs", "mkdir lease/", "primary"],
+    ["workers", "fs", "records.jsonl + 完成标记", "primary"],
+    ["fs", "sched", "心跳回收", "async"],
+    ["fs", "merge", "complete / partial"]
+  ],
+  "lang": "zh-CN",
+  "skin": "dark",
+  "fonts": "system",
+  "eyebrow": "",
+  "legend": false
+}

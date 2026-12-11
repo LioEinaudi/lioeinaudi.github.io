@@ -1,8 +1,10 @@
 ---
 layout: post
 title: "How ShardQ Runs One Evaluation Across Dozens of Preemptible GPUs"
+description: "Inside ShardQ: a filesystem-backed scheduler that slices multimodal evaluations into retryable shards across 58–74 preemptible GPUs with atomic leases and bisection."
 date: 2026-11-26
 lang: en
+tags: [Eval Infra, Distributed Systems, Preemptible GPUs]
 permalink: /2026/11/26/shardq-retryable-evaluation.html
 translation_url: /zh/2026/11/26/shardq-retryable-evaluation.html
 ---
@@ -11,7 +13,7 @@ translation_url: /zh/2026/11/26/shardq-retryable-evaluation.html
 
 I used ShardQ to evaluate Qwen3.5-4B across DynaMath, Video-MME, MLVU, and LVBench on a shared preemptible GPU queue, with 58 to 74 single-GPU workers running concurrently. Dividing the dataset evenly across GPUs up front breaks quickly in that setting: the worker count keeps changing, and per-question latency varies enough that one card finishes its slice while another is still decoding a long answer.
 
-ShardQ flips the assignment: slice sample indices into short ranges in a queue, and let whichever GPU frees up first claim the next one. Tracing a single range through the 5,010-question DynaMath run shows how the pieces fit together.
+[ShardQ](https://github.com/LioEinaudi/shardq-public) flips the assignment: slice sample indices into short ranges in a queue, and let whichever GPU frees up first claim the next one. Tracing a single range through the 5,010-question DynaMath run shows how the pieces fit together.
 
 ## Slicing 5,010 questions into shards
 
@@ -29,6 +31,8 @@ Once claimed, the worker runs `lmms-eval` starting at offset 8 for 8 samples and
 
 Two roles stay cleanly separated in the code. The **launcher** requests workers from a local or cloud queue and checks whether they are alive; the **backend** loads the model, runs a sample range, validates output, and computes metrics. The scheduler stays out of model details, reading pending work from the shared ledger and pool limits to decide when to cut more shards or request more workers.
 
+{% include diagram.html name="shardq-architecture" alt="Architecture diagram of ShardQ showing job registration, scheduler, launcher, shared filesystem ledger with atomic mkdir leases, preemptible GPU workers keeping model weights resident, and final merge verification" caption="Figure 1. ShardQ's filesystem-backed loop: the scheduler stages index ranges, preemptible workers claim shards via atomic mkdir on lease/ while keeping weights resident, and merge verifies full index coverage." %}
+
 ## Preemption, recomputation, and bisection
 
 Stick with shard 8–15. Suppose the worker finishes computing predictions for IDs 8 through 12 when its GPU is reclaimed. The `lmms-eval` backend writes per-sample results only after evaluation returns for the whole shard, so this attempt has written neither `records.jsonl` nor a completion marker. If the worker receives a termination signal, it records the preemption itself; if it vanishes abruptly, the scheduler uses the lease heartbeat and the launcher's liveness report to reclaim the shard. The replacement worker restarts from sample 8, while previously completed shards keep their results.
@@ -37,7 +41,9 @@ After a restart, the scheduler scans shard directories, leases, and attempt reco
 
 Swapping GPUs won't help if an input crashes every time, or if a shard is simply too slow to finish between preemptions. ShardQ counts execution errors and preemptions separately; once either hits its limit, the scheduler splits the shard in two if bisection is enabled, the shard still has multiple samples, and it is below the depth limit — otherwise it quarantines the shard.
 
-In the repository's CPU example, sample 7 raises an exception on every attempt. Bisection isolates it and recovers the other 7 samples in shard 0–7. Samples 8 through 23 finished normally, bringing coverage to 23 of 24 across the partition. The report records `missing_units: [7]`.
+In the [repository's CPU example](https://github.com/LioEinaudi/shardq-public), sample 7 raises an exception on every attempt. Bisection isolates it and recovers the other 7 samples in shard 0–7. Samples 8 through 23 finished normally, bringing coverage to 23 of 24 across the partition. The report records `missing_units: [7]`.
+
+{% include diagram.html name="shardq-bisection-tree" alt="Binary bisection tree showing shard 0–7 splitting into 0–3 (recovered) and 4–7, then 4–5 (recovered) and 6–7, down to sample 6 (recovered) and quarantined poison sample 7" caption="Figure 2. Bisection isolating poison sample 7 inside shard 0–7 while recovering the other 7 samples, bringing partition coverage to 23/24." %}
 
 ## Merging results without missing a question
 

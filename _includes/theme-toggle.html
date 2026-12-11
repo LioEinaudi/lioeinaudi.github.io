@@ -1,6 +1,6 @@
-{%- assign theme_label = "Dark mode" -%}
-{%- if page.lang == "zh" -%}{%- assign theme_label = "深色模式" -%}{%- endif -%}
-<button type="button" class="theme-toggle" hidden aria-label="{{ theme_label }}" title="{{ theme_label }}"></button>
+{%- assign theme_lang = page.lang | default: "en" -%}
+{%- assign theme_labels = site.data.i18n[theme_lang].theme -%}
+<button type="button" class="theme-toggle" hidden data-light="{{ theme_labels.light_mode }}" data-dark="{{ theme_labels.dark_mode }}" aria-label="{{ theme_labels.dark_mode }}"></button>
 <script>
   (() => {
     const root = document.documentElement;
@@ -15,7 +15,8 @@
     function updateButton() {
       const dark = isDark();
       button.textContent = dark ? '☀' : '☾';
-      button.setAttribute('aria-pressed', String(dark));
+      button.title = dark ? button.dataset.light : button.dataset.dark;
+      button.setAttribute('aria-label', button.title);
     }
 
     function syncPreference() {

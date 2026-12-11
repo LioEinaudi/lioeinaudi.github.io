@@ -1,0 +1,6 @@
+<div class="post-meta">
+  <time class="dt-published" datetime="{{ include.entry.date | date_to_xmlschema }}">{% include date.html date=include.entry.date %}</time>
+  <span aria-hidden="true">·</span>
+  <span>{% include reading-time.html body=include.body lang=include.entry.lang %}</span>
+  {% for tag in include.entry.tags %}<span class="tag-pill">{{ tag | escape }}</span>{% endfor %}
+</div>

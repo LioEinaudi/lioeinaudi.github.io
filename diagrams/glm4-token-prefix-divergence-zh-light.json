@@ -1,0 +1,87 @@
+{
+  "type": "data-flow",
+  "dir": "LR",
+  "title": "位置 11 的三条前缀路径",
+  "nodes": [
+    {
+      "id": "decode",
+      "row": 0,
+      "col": 0,
+      "label": "Decode 第 9–10 步",
+      "sub": "\".\" [13], \"Here\" [8419]",
+      "kind": "input"
+    },
+    {
+      "id": "ref-prefix",
+      "row": 0,
+      "col": 1,
+      "label": "原始前缀",
+      "sub": "[…, 13, 8419]"
+    },
+    {
+      "id": "ref",
+      "row": 0,
+      "col": 2,
+      "label": "Decode 参考值",
+      "sub": "Token 与 FP32 logprob"
+    },
+    {
+      "id": "string",
+      "row": 1,
+      "col": 0,
+      "label": "解码字符串",
+      "sub": "\"…tree.Here\"",
+      "kind": "input"
+    },
+    {
+      "id": "bpe",
+      "row": 1,
+      "col": 1,
+      "label": "BPE 重新分词",
+      "sub": "合并为 [89329]",
+      "focal": true
+    },
+    {
+      "id": "drift",
+      "row": 1,
+      "col": 2,
+      "label": "59/64 匹配",
+      "sub": "旧测试 · 漂移约 0.16"
+    },
+    {
+      "id": "fix",
+      "row": 2,
+      "col": 0,
+      "label": "TokensPrompt",
+      "sub": "prompt_token_ids",
+      "kind": "input"
+    },
+    {
+      "id": "preserved",
+      "row": 2,
+      "col": 1,
+      "label": "保留原始前缀",
+      "sub": "[…, 13, 8419]"
+    },
+    {
+      "id": "exact",
+      "row": 2,
+      "col": 2,
+      "label": "64/64 精确匹配",
+      "sub": "FP32 · PR #53692"
+    }
+  ],
+  "edges": [
+    ["decode", "ref-prefix"],
+    ["ref-prefix", "ref"],
+    ["string", "bpe"],
+    ["bpe", "drift"],
+    ["fix", "preserved", "", "primary"],
+    ["preserved", "exact", "", "primary"]
+  ],
+  "lang": "zh-CN",
+  "skin": "light",
+  "fonts": "system",
+  "eyebrow": "",
+  "legend": false
+}
