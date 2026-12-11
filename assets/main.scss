@@ -348,11 +348,18 @@ hr {
   top: 84px;
   align-self: start;
   max-height: calc(100vh - 112px);
+  padding-bottom: 8px;
+  overflow-x: hidden;
   overflow-y: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   font-family: var(--display-font);
   font-size: 13.5px;
   line-height: 1.5;
+}
+
+.side-nav::-webkit-scrollbar {
+  display: none;
 }
 
 .side-nav[hidden] {
