@@ -13,7 +13,9 @@ layout: default
       <p class="hero-bio">{{ home.hero.bio_html }}</p>
       {% include link-list.html links=home.hero.links icons=true %}
     </div>
-    <img class="hero-avatar" width="108" height="108" src="{{ home.hero.avatar | relative_url }}" alt="{{ home.hero.avatar_alt | escape }}">
+    {%- assign build_time = site.time | date: "%s" -%}
+    {%- assign avatar_v = site.github.build_revision | default: build_time | url_encode -%}
+    <img class="hero-avatar" width="160" height="160" src="{{ home.hero.avatar | relative_url }}?v={{ avatar_v }}" alt="{{ home.hero.avatar_alt | escape }}">
   </section>
   <section class="home-section" id="contributions">
     <h2 data-reveal>{{ home.contributions_heading }}</h2>

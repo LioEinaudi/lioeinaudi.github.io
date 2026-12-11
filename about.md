@@ -8,7 +8,8 @@ translation_url: /zh/about/
 toc: false
 ---
 
-<img class="about-avatar" src="{{ '/assets/avatar.jpg' | relative_url }}" alt="Lio Einaudi" />
+{%- assign build_time = site.time | date: "%s" -%}
+<img class="about-avatar" width="136" height="136" src="{{ '/assets/avatar.jpg' | relative_url }}?v={{ site.github.build_revision | default: build_time | url_encode }}" alt="Lio Einaudi" />
 
 I'm **Jinbin Zhao (赵锦彬)**, online as **Lio Einaudi**. I work on LLM and multimodal inference systems — GPU kernels, compiler graph optimization, and deterministic inference. Most of my public work lives in [vLLM](https://github.com/vllm-project/vllm/pulls?q=author%3ALioEinaudi).
 
