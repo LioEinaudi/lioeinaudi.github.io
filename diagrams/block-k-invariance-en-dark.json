@@ -5,60 +5,62 @@
   "nodes": [
     {
       "id": "shape",
-      "row": 1,
+      "row": 0,
       "col": 0,
       "label": "Runtime GEMM",
       "sub": "(M, N, K)",
       "kind": "input"
     },
     {
-      "id": "lookup",
-      "row": 1,
-      "col": 1,
-      "label": "M-bucket lookup",
-      "sub": "Init-cached · sorted tuple ≤10 · Dynamo-safe"
-    },
-    {
-      "id": "tune",
-      "row": 0,
-      "col": 2,
-      "label": "Scheduling per bucket",
-      "sub": "BLOCK_M, BLOCK_N, num_warps, num_stages"
-    },
-    {
       "id": "pin",
-      "row": 1,
-      "col": 2,
+      "row": 0,
+      "col": 1,
       "label": "Pin BLOCK_K",
-      "sub": "All M for each (N, K) · fixed K-loop order",
+      "sub": "Fixed per (N, K)",
       "focal": true
     },
     {
       "id": "kernel",
-      "row": 1,
-      "col": 3,
+      "row": 0,
+      "col": 2,
       "label": "Triton kernel",
       "sub": "matmul_kernel_persistent"
     },
     {
+      "id": "lookup",
+      "row": 1,
+      "col": 0,
+      "label": "Cached M-bucket",
+      "sub": "≤10 tuple · Dynamo-safe"
+    },
+    {
+      "id": "tune",
+      "row": 1,
+      "col": 1,
+      "label": "Tune scheduling",
+      "sub": "BLOCK_M/N · warps · stages"
+    },
+    {
       "id": "match",
       "row": 1,
-      "col": 4,
-      "label": "Bit-exact logprobs",
-      "sub": "FP32 across batch sizes"
+      "col": 2,
+      "label": "Bit-exact FP32",
+      "sub": "Across batch sizes"
     }
   ],
   "edges": [
-    ["shape", "lookup"],
-    ["lookup", "tune"],
-    ["lookup", "pin", "", "primary"],
-    ["tune", "kernel"],
-    ["pin", "kernel", "", "primary"],
-    ["kernel", "match", "", "primary"]
+    ["shape", "pin", "(N, K)", "primary"],
+    ["shape", "lookup", "M"],
+    ["lookup", "tune", "bucket"],
+    ["pin", "kernel", "K-order", "primary"],
+    ["tune", "kernel", "tiles"],
+    ["kernel", "match", "logprobs", "primary"]
   ],
   "lang": "en",
   "skin": "dark",
   "fonts": "system",
   "eyebrow": "",
-  "legend": false
+  "legend": false,
+  "motion": "none",
+  "order": ["shape", "pin", "lookup", "tune", "kernel", "match"]
 }

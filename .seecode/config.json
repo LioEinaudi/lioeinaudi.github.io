@@ -1,0 +1,17 @@
+{
+  "fonts": "system",
+  "brand": {
+    "paper": "#fcfcfc",
+    "ink": "#18181b",
+    "muted": "#475569",
+    "accent": "#1d4ed8",
+    "link": "#1d4ed8",
+    "dark": {
+      "paper": "#1d1d21",
+      "ink": "#e4e4e7",
+      "muted": "#a1a1aa",
+      "accent": "#93c5fd",
+      "link": "#93c5fd"
+    }
+  }
+}

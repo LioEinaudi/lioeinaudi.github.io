@@ -8,7 +8,7 @@
       "row": 0,
       "col": 0,
       "label": "任务注册",
-      "sub": "模型、任务、lmms-eval Git 版本",
+      "sub": "模型 · 任务 · Git 版本",
       "kind": "input"
     },
     {
@@ -20,50 +20,50 @@
       "focal": true
     },
     {
-      "id": "launcher",
-      "row": 1,
-      "col": 1,
-      "label": "启动器",
-      "sub": "云端闲置 GPU 队列与存活检查"
-    },
-    {
       "id": "fs",
       "row": 0,
       "col": 2,
       "label": "共享文件系统账本",
-      "sub": "分片目录 · 原子 mkdir lease/",
+      "sub": "分片目录 · mkdir lease/",
       "kind": "store",
       "focal": true
     },
     {
+      "id": "launcher",
+      "row": 1,
+      "col": 0,
+      "label": "启动器",
+      "sub": "闲置 GPU 队列 · 存活检查"
+    },
+    {
       "id": "workers",
       "row": 1,
-      "col": 2,
+      "col": 1,
       "label": "58–74 张可抢占 GPU",
       "sub": "lmms-eval · 权重常驻显存"
     },
     {
       "id": "merge",
-      "row": 0,
-      "col": 3,
+      "row": 1,
+      "col": 2,
       "label": "合并校验",
-      "sub": "校验和、去重、覆盖 0..5009",
+      "sub": "校验和 · 覆盖 0..5009",
       "kind": "external"
     }
   ],
   "edges": [
     ["job", "sched", "注册"],
-    ["sched", "fs", "准备分片"],
+    {"from": "sched", "to": "fs", "label": "切片 / 回收", "kind": "primary", "both": true},
     ["sched", "launcher", "申请 / 检查", "async"],
-    ["launcher", "workers", "启动", "async"],
-    ["workers", "fs", "mkdir lease/", "primary"],
-    ["workers", "fs", "records.jsonl + 完成标记", "primary"],
-    ["fs", "sched", "心跳回收", "async"],
-    ["fs", "merge", "complete / partial"]
+    ["launcher", "workers", "拉起", "async"],
+    ["workers", "fs", "抢锁与回写", "primary"],
+    ["fs", "merge", "校验合并", "primary"]
   ],
   "lang": "zh-CN",
   "skin": "light",
   "fonts": "system",
   "eyebrow": "",
-  "legend": false
+  "legend": false,
+  "motion": "none",
+  "order": ["job", "sched", "launcher", "workers", "fs", "merge"]
 }

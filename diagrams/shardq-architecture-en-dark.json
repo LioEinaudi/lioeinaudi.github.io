@@ -8,7 +8,7 @@
       "row": 0,
       "col": 0,
       "label": "Job registration",
-      "sub": "Model, tasks, lmms-eval Git revision",
+      "sub": "Model · tasks · Git rev",
       "kind": "input"
     },
     {
@@ -16,54 +16,54 @@
       "row": 0,
       "col": 1,
       "label": "Scheduler",
-      "sub": "Dynamic shard cutting & reclaim",
+      "sub": "Cut shards & reclaim",
       "focal": true
-    },
-    {
-      "id": "launcher",
-      "row": 1,
-      "col": 1,
-      "label": "Launcher",
-      "sub": "Cloud idle-GPU queue & liveness"
     },
     {
       "id": "fs",
       "row": 0,
       "col": 2,
       "label": "Shared FS ledger",
-      "sub": "Shard directories · atomic mkdir lease/",
+      "sub": "Shard dirs · mkdir lease/",
       "kind": "store",
       "focal": true
     },
     {
+      "id": "launcher",
+      "row": 1,
+      "col": 0,
+      "label": "Launcher",
+      "sub": "Idle-GPU queue · liveness"
+    },
+    {
       "id": "workers",
       "row": 1,
-      "col": 2,
-      "label": "58–74 preemptible GPUs",
-      "sub": "lmms-eval · weights resident"
+      "col": 1,
+      "label": "58–74 GPU workers",
+      "sub": "lmms-eval · resident weights"
     },
     {
       "id": "merge",
-      "row": 0,
-      "col": 3,
+      "row": 1,
+      "col": 2,
       "label": "Merge & verify",
-      "sub": "Checksum, dedup, coverage 0..5009",
+      "sub": "Checksum · 0..5009 coverage",
       "kind": "external"
     }
   ],
   "edges": [
     ["job", "sched", "register"],
-    ["sched", "fs", "stage shards"],
-    ["sched", "launcher", "request / check", "async"],
+    {"from": "sched", "to": "fs", "label": "stage / reclaim", "kind": "primary", "both": true},
+    ["sched", "launcher", "request", "async"],
     ["launcher", "workers", "launch", "async"],
-    ["workers", "fs", "mkdir lease/", "primary"],
-    ["workers", "fs", "records.jsonl + marker", "primary"],
-    ["fs", "sched", "heartbeat reclaim", "async"],
-    ["fs", "merge", "complete / partial"]
+    ["workers", "fs", "lease & records", "primary"],
+    ["fs", "merge", "verify", "primary"]
   ],
   "lang": "en",
   "skin": "dark",
   "fonts": "system",
   "eyebrow": "",
-  "legend": false
+  "legend": false,
+  "motion": "none",
+  "order": ["job", "sched", "launcher", "workers", "fs", "merge"]
 }

@@ -3,32 +3,39 @@
   "dir": "TB",
   "title": "Isolating sample 7",
   "root": {
+    "id": "whole",
     "label": "Shard 0–7",
     "sub": "Retry limit hit → bisect",
     "children": [
       {
+        "id": "left",
         "label": "0–3",
-        "sub": "4 samples ✓ recovered"
+        "sub": "4 recovered"
       },
       {
+        "id": "right",
         "label": "4–7",
         "sub": "Fails → bisect",
         "children": [
           {
+            "id": "middle",
             "label": "4–5",
-            "sub": "2 samples ✓ recovered"
+            "sub": "2 recovered"
           },
           {
+            "id": "tail",
             "label": "6–7",
             "sub": "Fails → bisect",
             "children": [
               {
+                "id": "six",
                 "label": "6",
-                "sub": "1 sample ✓ recovered"
+                "sub": "1 recovered"
               },
               {
-                "label": "7",
-                "sub": "Quarantined · missing_units: [7]",
+                "id": "seven",
+                "label": "7 · quarantined",
+                "sub": "missing_units: [7]",
                 "focal": true
               }
             ]
@@ -41,5 +48,6 @@
   "skin": "light",
   "fonts": "system",
   "eyebrow": "",
-  "legend": false
+  "legend": false,
+  "motion": "none"
 }

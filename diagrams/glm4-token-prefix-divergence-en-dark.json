@@ -68,7 +68,8 @@
       "row": 2,
       "col": 2,
       "label": "64/64 exact match",
-      "sub": "FP32 · PR #53692"
+      "sub": "FP32 · PR #53692",
+      "focal": true
     }
   ],
   "edges": [
@@ -83,5 +84,17 @@
   "skin": "dark",
   "fonts": "system",
   "eyebrow": "",
-  "legend": false
+  "legend": false,
+  "motion": "none",
+  "order": [
+    "decode",
+    "ref-prefix",
+    "ref",
+    "string",
+    "bpe",
+    "drift",
+    "fix",
+    "preserved",
+    "exact"
+  ]
 }

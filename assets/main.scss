@@ -617,18 +617,59 @@ a:focus-visible, button:focus-visible, .diagram-frame:focus-visible {
 .post-list li > p { margin-bottom: 0; }
 .rss-subscribe { font: 0.9rem/1.5 var(--display-font); }
 
-.diagram-figure { margin: 2rem 0; }
+.diagram-figure { margin: 2.2rem 0; }
 .diagram-frame {
-  overflow-x: auto;
+  position: relative;
+  overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 10px;
   background: var(--diagram-bg, var(--background));
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: border-color 220ms ease, box-shadow 220ms ease;
+}
+.diagram-frame:hover {
+  border-color: var(--control-line);
+  box-shadow: 0 10px 28px -22px rgba(15, 23, 42, 0.25);
+}
+.diagram-viewport {
+  padding: 58px 18px 18px;
+  overflow: auto;
   scrollbar-width: thin;
 }
-.diagram-img { display: block; width: 100%; min-width: var(--diagram-min-width); height: auto; }
+.diagram-canvas {
+  position: relative;
+  width: 100%;
+  max-width: var(--diagram-fit);
+  aspect-ratio: var(--diagram-ratio);
+  margin: auto;
+}
+.diagram-img { display: block; width: 100%; height: auto; }
 .diagram-dark { display: none; }
-.diagram-figure figcaption { margin-top: 0.65rem; }
+.diagram-viewer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+.diagram-ready .diagram-viewer {
+  position: static;
+  display: block;
+  opacity: 1;
+  pointer-events: auto;
+}
+.diagram-ready .diagram-viewport { display: none; }
+.diagram-figure figcaption { margin-top: 0.7rem; }
 .diagram-figure figcaption a { display: inline-block; }
+.diagram-ready .diagram-fallback-link { display: none; }
+@media print {
+  .diagram-ready .diagram-viewer { display: none; }
+  .diagram-ready .diagram-viewport { display: block; padding: 12px; }
+  .diagram-ready .diagram-fallback-link { display: inline-block; }
+}
 
 .reading-progress {
   position: fixed;
