@@ -1,0 +1,87 @@
+{
+  "type": "data-flow",
+  "dir": "LR",
+  "title": "Three prefixes at position 11",
+  "nodes": [
+    {
+      "id": "decode",
+      "row": 0,
+      "col": 0,
+      "label": "Decode steps 9–10",
+      "sub": "\".\" [13], \"Here\" [8419]",
+      "kind": "input"
+    },
+    {
+      "id": "ref-prefix",
+      "row": 0,
+      "col": 1,
+      "label": "Original prefix",
+      "sub": "[…, 13, 8419]"
+    },
+    {
+      "id": "ref",
+      "row": 0,
+      "col": 2,
+      "label": "Decode reference",
+      "sub": "Token + FP32 logprob"
+    },
+    {
+      "id": "string",
+      "row": 1,
+      "col": 0,
+      "label": "Decoded string",
+      "sub": "\"…tree.Here\"",
+      "kind": "input"
+    },
+    {
+      "id": "bpe",
+      "row": 1,
+      "col": 1,
+      "label": "BPE re-tokenize",
+      "sub": "Merges to [89329]",
+      "focal": true
+    },
+    {
+      "id": "drift",
+      "row": 1,
+      "col": 2,
+      "label": "59/64 match",
+      "sub": "Old test · drift ~0.16"
+    },
+    {
+      "id": "fix",
+      "row": 2,
+      "col": 0,
+      "label": "TokensPrompt",
+      "sub": "prompt_token_ids",
+      "kind": "input"
+    },
+    {
+      "id": "preserved",
+      "row": 2,
+      "col": 1,
+      "label": "Preserved prefix",
+      "sub": "[…, 13, 8419]"
+    },
+    {
+      "id": "exact",
+      "row": 2,
+      "col": 2,
+      "label": "64/64 exact match",
+      "sub": "FP32 · PR #53692"
+    }
+  ],
+  "edges": [
+    ["decode", "ref-prefix"],
+    ["ref-prefix", "ref"],
+    ["string", "bpe"],
+    ["bpe", "drift"],
+    ["fix", "preserved", "", "primary"],
+    ["preserved", "exact", "", "primary"]
+  ],
+  "lang": "en",
+  "skin": "dark",
+  "fonts": "system",
+  "eyebrow": "",
+  "legend": false
+}

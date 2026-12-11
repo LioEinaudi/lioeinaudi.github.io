@@ -1,28 +1,43 @@
 ---
 layout: default
 ---
-<article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
-
-  <header class="post-header">
+{% assign page_lang = page.lang | default: "en" %}
+{% assign ui = site.data.i18n[page_lang].post %}
+<div class="reading-progress" aria-hidden="true"></div>
+<article class="post h-entry" itemscope itemtype="https://schema.org/BlogPosting">
+  <header class="post-header" data-reveal>
     <h1 class="post-title p-name" itemprop="name headline">{{ page.title | escape }}</h1>
-    <p class="post-meta">
-      <time class="dt-published" datetime="{{ page.date | date_to_xmlschema }}" itemprop="datePublished">
-        {%- include date.html date=page.date -%}
-      </time>
-      {%- if page.author -%}
-        • <span itemprop="author" itemscope itemtype="http://schema.org/Person"><span class="p-author h-card" itemprop="name">{{ page.author }}</span></span>
-      {%- endif -%}</p>
+    {% include post-meta.html entry=page body=content %}
+    {% if page.author %}<span class="p-author" itemprop="author">{{ page.author | escape }}</span>{% endif %}
   </header>
-
-  {%- include toc.html -%}
-
-  <div class="post-content e-content" itemprop="articleBody">
+  {% unless page.toc == false %}{% include toc.html %}{% endunless %}
+  <div class="post-content e-content" data-reveal itemprop="articleBody" data-copy="{{ ui.copy | escape }}" data-copied="{{ ui.copied | escape }}" data-anchor="{{ ui.anchor_label | escape }}">
     {{ content }}
   </div>
-
-  {%- if site.disqus.shortname -%}
-    {%- include disqus_comments.html -%}
-  {%- endif -%}
-
+  <aside class="discussion" data-reveal>
+    <h2>{{ ui.discuss_heading }}</h2>
+    <p>{{ ui.discuss_html }}</p>
+  </aside>
+  {% if site.disqus.shortname %}{% include disqus_comments.html %}{% endif %}
+  {% assign posts = site.posts | where: "lang", page_lang %}
+  {% for current in posts %}
+    {% if current.url == page.url %}
+      {% unless forloop.last %}
+        {% assign older_index = forloop.index %}
+        {% assign older = posts[older_index] %}
+      {% endunless %}
+      {% unless forloop.first %}
+        {% assign newer_index = forloop.index0 | minus: 1 %}
+        {% assign newer = posts[newer_index] %}
+      {% endunless %}
+      {% break %}
+    {% endif %}
+  {% endfor %}
+  <nav class="post-nav" data-reveal aria-label="{{ ui.back_home }}">
+    {% if older %}<a class="older" rel="prev" href="{{ older.url | relative_url }}"><small>← {{ ui.prev }}</small>{{ older.title | escape }}</a>{% endif %}
+    {% if newer %}<a class="newer" rel="next" href="{{ newer.url | relative_url }}"><small>{{ ui.next }} →</small>{{ newer.title | escape }}</a>{% endif %}
+    <a class="all-posts" href="{% if page_lang == 'zh' %}{{ '/zh/' | relative_url }}{% else %}{{ '/' | relative_url }}{% endif %}#posts">{{ ui.back_home }}</a>
+  </nav>
   <a class="u-url" href="{{ page.url | relative_url }}" hidden></a>
 </article>
+<script defer src="{{ '/assets/post.js' | relative_url }}"></script>

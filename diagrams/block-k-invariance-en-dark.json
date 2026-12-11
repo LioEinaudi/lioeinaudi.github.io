@@ -1,0 +1,64 @@
+{
+  "type": "data-flow",
+  "dir": "LR",
+  "title": "Keeping the K reduction fixed",
+  "nodes": [
+    {
+      "id": "shape",
+      "row": 1,
+      "col": 0,
+      "label": "Runtime GEMM",
+      "sub": "(M, N, K)",
+      "kind": "input"
+    },
+    {
+      "id": "lookup",
+      "row": 1,
+      "col": 1,
+      "label": "M-bucket lookup",
+      "sub": "Init-cached · sorted tuple ≤10 · Dynamo-safe"
+    },
+    {
+      "id": "tune",
+      "row": 0,
+      "col": 2,
+      "label": "Scheduling per bucket",
+      "sub": "BLOCK_M, BLOCK_N, num_warps, num_stages"
+    },
+    {
+      "id": "pin",
+      "row": 1,
+      "col": 2,
+      "label": "Pin BLOCK_K",
+      "sub": "All M for each (N, K) · fixed K-loop order",
+      "focal": true
+    },
+    {
+      "id": "kernel",
+      "row": 1,
+      "col": 3,
+      "label": "Triton kernel",
+      "sub": "matmul_kernel_persistent"
+    },
+    {
+      "id": "match",
+      "row": 1,
+      "col": 4,
+      "label": "Bit-exact logprobs",
+      "sub": "FP32 across batch sizes"
+    }
+  ],
+  "edges": [
+    ["shape", "lookup"],
+    ["lookup", "tune"],
+    ["lookup", "pin", "", "primary"],
+    ["tune", "kernel"],
+    ["pin", "kernel", "", "primary"],
+    ["kernel", "match", "", "primary"]
+  ],
+  "lang": "en",
+  "skin": "dark",
+  "fonts": "system",
+  "eyebrow": "",
+  "legend": false
+}

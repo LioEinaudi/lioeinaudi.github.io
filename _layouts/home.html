@@ -1,39 +1,61 @@
 ---
 layout: default
 ---
-
+{% assign page_lang = page.lang | default: "en" %}
+{% assign home = site.data.home[page_lang] %}
+{% assign rss = site.data.i18n[page_lang].rss %}
 <div class="home">
-  {%- if page.title -%}
-    <h1 class="page-heading" id="{{ page.title | slugify | escape }}">{{ page.title | escape }}</h1>
-  {%- endif -%}
-
-  {{ content }}
-
-  {%- assign page_lang = page.lang | default: "en" -%}
-  {%- assign posts = site.posts | where: "lang", page_lang -%}
-  {%- if posts.size > 0 -%}
-    <h2 class="post-list-heading">{{ page.list_title | default: "Posts" }}</h2>
+  <section class="home-hero" data-reveal>
+    <div>
+      <h1>{{ home.hero.name | escape }}</h1>
+      <p class="hero-role">{{ home.hero.role | escape }}</p>
+      <p class="affiliation">{{ home.hero.affiliation | escape }}</p>
+      <p class="hero-bio">{{ home.hero.bio_html }}</p>
+      {% include link-list.html links=home.hero.links icons=true %}
+    </div>
+    <img class="hero-avatar" width="108" height="108" src="{{ home.hero.avatar | relative_url }}" alt="{{ home.hero.avatar_alt | escape }}">
+  </section>
+  <section class="home-section" id="contributions">
+    <h2 data-reveal>{{ home.contributions_heading }}</h2>
+    <div class="card-grid">
+      {% for item in home.contributions %}
+        <article class="home-card" data-reveal>
+          <span class="tag-pill">{{ item.tag | escape }}</span>
+          <p class="metric">{{ item.metric | escape }}</p>
+          <p class="metric-sub">{{ item.metric_sub | escape }}</p>
+          <h3>{{ item.title | escape }}</h3>
+          <p>{{ item.detail }}</p>
+          {% include link-list.html links=item.links %}
+        </article>
+      {% endfor %}
+    </div>
+    <p class="benchmark-note" data-reveal>{{ home.benchmark_note }}</p>
+  </section>
+  <section class="home-section" id="projects">
+    <h2 data-reveal>{{ home.projects_heading }}</h2>
+    <div class="card-grid">
+      {% for project in home.projects %}
+        <article class="home-card project-card" data-reveal>
+          <span class="tag-pill">{{ project.tag | escape }}</span>
+          <h3>{{ project.name | escape }}</h3>
+          <p>{{ project.description }}</p>
+          {% include link-list.html links=project.links %}
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="home-section" id="posts">
+    <h2 data-reveal>{{ page.list_title }}</h2>
+    {% assign posts = site.posts | where: "lang", page_lang %}
     <ul class="post-list">
-      {%- for post in posts -%}
-      <li>
-        <time class="post-meta" datetime="{{ post.date | date_to_xmlschema }}">{%- include date.html date=post.date -%}</time>
-        <h3>
-          <a class="post-link" href="{{ post.url | relative_url }}">
-            {{ post.title | escape }}
-          </a>
-        </h3>
-        {%- if site.show_excerpts -%}
-          {{ post.excerpt }}
-        {%- endif -%}
-      </li>
-      {%- endfor -%}
+      {% for post in posts %}
+        <li data-reveal>
+          {% include post-meta.html entry=post body=post.content %}
+          <h3><a class="post-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3>
+          {% if site.show_excerpts %}{{ post.excerpt }}{% endif %}
+        </li>
+      {% endfor %}
     </ul>
-
-    {%- if page_lang == "zh" -%}
-      <p class="rss-subscribe">通过 <a href="{{ "/feed.xml" | relative_url }}">RSS</a> 订阅</p>
-    {%- else -%}
-      <p class="rss-subscribe">subscribe <a href="{{ "/feed.xml" | relative_url }}">via RSS</a></p>
-    {%- endif -%}
-  {%- endif -%}
-
+    <p class="rss-subscribe" data-reveal>{{ rss.subscribe_prefix }}<a href="{{ rss.feed_url | relative_url }}">{{ rss.feed_label }}</a>{{ rss.subscribe_suffix }}</p>
+  </section>
 </div>

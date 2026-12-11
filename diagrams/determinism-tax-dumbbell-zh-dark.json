@@ -1,0 +1,19 @@
+{
+  "type": "bar",
+  "variant": "dumbbell",
+  "unit": "%",
+  "title": "调优前后的确定性开销",
+  "from": "调优前（默认）",
+  "to": "调优后（PR #53247）",
+  "data": [
+    ["H20 延迟税", 110, 59],
+    ["RTX 4090D 延迟税", 73, 36],
+    ["H20 吞吐税", 35, 31],
+    ["RTX 4090D 吞吐税", 29.9, 21.9]
+  ],
+  "lang": "zh-CN",
+  "skin": "dark",
+  "fonts": "system",
+  "eyebrow": "",
+  "legend": false
+}

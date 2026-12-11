@@ -1,0 +1,60 @@
+en:
+  nav:
+    projects: "Projects"
+    about: "About"
+    lang_switch: "中文"
+  theme:
+    light_mode: "Switch to light mode"
+    dark_mode: "Switch to dark mode"
+  post:
+    toc: "Table of contents"
+    min_read: "min read"
+    prev: "Previous post"
+    next: "Next post"
+    back_home: "All posts"
+    copy: "Copy"
+    copied: "Copied"
+    anchor_label: "Copy link to section"
+    interactive_diagram: "Open interactive diagram"
+    discuss_heading: "Questions or feedback?"
+    discuss_html: >-
+      Spotted an error or want to discuss kernels, compiler graphs, or deterministic inference?
+      Open an issue on <a href="https://github.com/LioEinaudi/lioeinaudi.github.io/issues">GitHub</a>
+      or send an <a href="mailto:Jinbin.Zhao.Dev@gmail.com">email</a>.
+  rss:
+    subscribe_prefix: "Subscribe via "
+    feed_label: "RSS"
+    feed_url: "/feed.xml"
+  footer:
+    tagline: "Notes on LLM and multimodal inference systems — GPU kernels, compiler graph optimization, and determinism."
+
+zh:
+  nav:
+    projects: "项目"
+    about: "关于"
+    lang_switch: "EN"
+  theme:
+    light_mode: "切换到浅色模式"
+    dark_mode: "切换到深色模式"
+  post:
+    toc: "目录"
+    min_read: "分钟阅读"
+    prev: "上一篇"
+    next: "下一篇"
+    back_home: "返回全部文章"
+    copy: "复制"
+    copied: "已复制"
+    anchor_label: "复制本节链接"
+    interactive_diagram: "打开交互式图表"
+    discuss_heading: "有想法或纠错？"
+    discuss_html: >-
+      如果文章里有疏漏，或者想交流 GPU 算子、编译器图优化与确定性推理，欢迎在
+      <a href="https://github.com/LioEinaudi/lioeinaudi.github.io/issues">GitHub</a>
+      提 Issue，或直接<a href="mailto:Jinbin.Zhao.Dev@gmail.com">发邮件</a>联系我。
+  rss:
+    subscribe_prefix: "通过 "
+    feed_label: "RSS"
+    subscribe_suffix: " 订阅中文更新"
+    feed_url: "/zh/feed.xml"
+  footer:
+    tagline: "关于大语言模型与多模态推理系统的笔记，记录 GPU 算子、编译器图优化与确定性推理。"

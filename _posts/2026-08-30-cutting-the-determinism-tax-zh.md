@@ -1,8 +1,10 @@
 ---
 layout: post
 title: "削减确定性税：让 vLLM 的 Batch-Invariant 模式最高提速 1.4 倍"
+description: "通过定位单个 Triton 算子并在按 M 分桶调优时锁死 BLOCK_K，将 vLLM 批不变模式在 H20 与 RTX 4090D 上的延迟最高降低 29.4%（PR #53247）。"
 date: 2026-08-30
 lang: zh
+tags: [vLLM, Triton, 确定性推理]
 permalink: /zh/2026/08/30/cutting-the-determinism-tax.html
 translation_url: /2026/08/30/cutting-the-determinism-tax.html
 ---
@@ -56,6 +58,8 @@ profile 给出的画面简单得多：一开 batch-invariant，所有 cuBLASLt G
 
 就这一条不变量，把能调的参数和绝对不能碰的参数彻底切开，也是这个 PR 的技术核心。每个候选配置依然要过逐位探针——推导要信，比特位更要验。
 
+{% include diagram.html name="block-k-invariance" alt="数据流图：按 M 分桶查表时对固定权重形状 (N, K) 锁死 BLOCK_K，同时自由调优 BLOCK_M、BLOCK_N、num_warps 与 num_stages，从而保持 K 维规约顺序不变" caption="图 1：对固定权重形状 (N, K) 锁死 BLOCK_K 以固定 K 维浮点规约顺序，其余调度参数按 M 分桶自由调优。" %}
+
 正确性测试还顺手带出个意外发现：在 4090D 的 K=2048 形状上，batch-invariant Triton kernel 过了 fp32 参考校验，反倒是 `torch.mm` 默认路径挂了——PyTorch 默认的 bf16 降精度规约累积了足够大的误差，精度上输给了“慢吞吞的确定性 kernel”。既确定，还更准。
 
 ## 19,200 个点的参数扫描
@@ -68,6 +72,8 @@ profile 给出的画面简单得多：一开 batch-invariant，所有 cuBLASLt G
 | H20 | 0.21× → **0.59×** (2.8×) | 1.11× | 35.0% → **31.0%** |
 
 延迟税掉得更狠：4090D 从 73% 降到 36%，H20 从 110% 降到 59%。
+
+{% include diagram.html name="determinism-tax-dumbbell" alt="哑铃图：对比 PR #53247 调优前后 RTX 4090D 与 NVIDIA H20 上的延迟税与吞吐税变化" caption="图 2：Qwen3-1.7B 编译模式下，PR #53247 调优前后的延迟税与吞吐税对比（越低越好）。" %}
 
 这个阶段有两个测量踩坑经历，换到任何项目都值得复述一遍：
 

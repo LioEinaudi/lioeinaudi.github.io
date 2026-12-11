@@ -4,7 +4,12 @@
   --text: #e4e4e7;
   --muted: #9ca3af;
   --line: #2d2d32;
-  --soft-background: #222226;
+  --surface: #1d1d21;
+  --soft-background: var(--surface);
+  --diagram-bg: var(--surface);
+  --accent: #93c5fd;
+  --accent-hover: #bfdbfe;
+  --accent-soft: rgba(147, 197, 253, 0.12);
   --link: #93c5fd;
   --link-underline: #6485aa;
   --link-hover: #bfdbfe;
@@ -23,6 +28,9 @@
   --syntax-error: #edb2b6;
   --syntax-error-bg: #422c33;
   --syntax-added-bg: #293b32;
+
+  .diagram-light { display: none; }
+  .diagram-dark { display: block; }
 
   .highlight {
     .c, .c1, .cm, .cs, .ch, .cd, .cpf, .gh, .go, .gp, .gu, .w { color: var(--syntax-comment); }

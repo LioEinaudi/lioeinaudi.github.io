@@ -1,8 +1,10 @@
 ---
 layout: post
 title: "Cutting the Determinism Tax: Making vLLM's Batch-Invariant Mode up to 1.4× Faster"
+description: "How profiling a single Triton kernel and pinning BLOCK_K cut vLLM's batch-invariant latency by up to 29.4% on H20 and 23.0% on RTX 4090D (PR #53247)."
 date: 2026-08-30
 lang: en
+tags: [vLLM, Triton, Determinism]
 translation_url: /zh/2026/08/30/cutting-the-determinism-tax.html
 ---
 
@@ -55,6 +57,8 @@ You can't just autotune an invariant kernel — tuning is exactly how you break 
 
 That single invariant separates the tunable parameters from the untouchable one, and it's the technical core of the PR. Every candidate config still had to pass the bitwise probe — trust the argument, verify the bits.
 
+{% include diagram.html name="block-k-invariance" alt="Data-flow diagram showing M-bucketed config lookup keeping BLOCK_K constant per weight shape while varying BLOCK_M, BLOCK_N, num_warps, and num_stages to preserve K-loop reduction order" caption="Figure 1. Pinning BLOCK_K per weight shape (N, K) fixes the K-loop floating-point reduction order while leaving BLOCK_M, BLOCK_N, num_warps, and num_stages free to tune per M-bucket." %}
+
 A pleasant side-find from the correctness harness: at K=2048 on the 4090D, the batch-invariant Triton kernel *passed* an fp32 reference check that `torch.mm`'s default path failed — PyTorch's bf16 reduced-precision reduction accumulates enough error to lose to the "slow deterministic" kernel on accuracy. Deterministic and *more* accurate.
 
 ## The sweep
@@ -67,6 +71,8 @@ A 19,200-point sweep across both GPUs — M-buckets × `BLOCK_M`/`BLOCK_N`/`num_
 | H20 | 0.21× → **0.59×** (2.8×) | 1.11× | 35.0% → **31.0%** |
 
 Latency tax dropped harder: 73→36% (4090D), 110→59% (H20).
+
+{% include diagram.html name="determinism-tax-dumbbell" alt="Dumbbell chart comparing latency and throughput determinism tax before and after PR #53247 on RTX 4090D and H20" caption="Figure 2. Compiled determinism tax on Qwen3-1.7B before vs. after PR #53247 across RTX 4090D and NVIDIA H20 (lower is better)." %}
 
 Two measurement stories from this phase that I'd repeat on any project:
 

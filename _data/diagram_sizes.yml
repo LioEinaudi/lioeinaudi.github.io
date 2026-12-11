@@ -1,0 +1,15 @@
+block-k-invariance:
+  en: [1312, 248]
+  zh: [1232, 248]
+determinism-tax-dumbbell:
+  en: [672, 220]
+  zh: [629, 220]
+glm4-token-prefix-divergence:
+  en: [632, 352]
+  zh: [608, 352]
+shardq-architecture:
+  en: [1276, 248]
+  zh: [1004, 248]
+shardq-bisection-tree:
+  en: [768, 468]
+  zh: [648, 468]

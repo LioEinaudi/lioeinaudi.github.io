@@ -1,0 +1,8 @@
+{%- assign lang = include.lang | default: "en" -%}
+{%- assign prose = include.body | strip_html -%}
+{%- if lang == "zh" -%}
+  {%- assign minutes = prose | strip_newlines | remove: " " | size | divided_by: 520.0 | ceil -%}
+{%- else -%}
+  {%- assign minutes = prose | number_of_words | divided_by: 220.0 | ceil -%}
+{%- endif -%}
+{{- minutes | at_least: 1 }} {{ site.data.i18n[lang].post.min_read -}}

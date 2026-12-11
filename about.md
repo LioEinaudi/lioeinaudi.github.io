@@ -1,9 +1,11 @@
 ---
 layout: page
 title: About
+description: About Jinbin Zhao (Lio Einaudi) — Inference Systems Engineer working on vLLM kernels, compiler graph optimization, and deterministic inference.
 permalink: /about/
 lang: en
 translation_url: /zh/about/
+toc: false
 ---
 
 <img class="about-avatar" src="{{ '/assets/avatar.jpg' | relative_url }}" alt="Lio Einaudi" />
@@ -26,6 +28,14 @@ I'm **Jinbin Zhao (赵锦彬)**, online as **Lio Einaudi**. I work on LLM and mu
 - **End-to-end graph execution** ([#57586](https://github.com/vllm-project/vllm/pull/57586)): cut Qwen3-1.7B/4B/8B batch-invariant generation latency by **54.2%–63.6%** on RTX PRO 6000 (lowering overhead vs. normal inference from **128%–195% to 4%–7%**) — enabled breakable CUDA graphs for supported batch-invariant configurations so matmul tiles are selected using the actual `M` at capture time.
 - **Kernel tuning & multi-GPU shapes** ([#53247](https://github.com/vllm-project/vllm/pull/53247), [#57456](https://github.com/vllm-project/vllm/pull/57456), [#58495](https://github.com/vllm-project/vllm/pull/58495)): cut Qwen3-1.7B batch-8 E2E latency by **29.4%** on H20 (+3.4% throughput) and **23.0%** on RTX 4090D (+12.0% throughput), and cut 2× RTX PRO 6000 Qwen3-8B batch latency from **3.00s to 1.33s** with bitwise consistency intact — tuned M-bucketed Triton persistent matmul configs on H20 (Hopper), RTX 4090D (Ada), and RTX PRO 6000 (Blackwell SM120), plus TP=2/4/8 sharded shapes for SM120 ([#53247 writeup](/2026/08/30/cutting-the-determinism-tax.html)).
 - **Correctness & test fixes** ([#56377](https://github.com/vllm-project/vllm/pull/56377), [#53692](https://github.com/vllm-project/vllm/pull/53692)): eliminated **1522/1536 → 0** TP=4 logprob mismatches on RTX PRO 6000 and brought GLM-4-9B-Chat from 59/64 to **64/64** on the A/B prefix check (all **19** `test_batch_invariance.py` cases passing on RTX PRO 6000) — disabled sequence parallelism and async TP in batch-invariant mode (verified at TP=4), integrated @Evangade's community token-ID prefix fix ([#43317](https://github.com/vllm-project/vllm/pull/43317)), and added GLM-4/Phi-4 verification and docs ([#53692 writeup](/2026/11/25/glm-4-token-prefix.html)).
+
+---
+
+## Projects
+
+- **[ShardQ](https://github.com/LioEinaudi/shardq-public)** — Filesystem-backed scheduler for running sharded multimodal evaluations across dozens of preemptible GPU workers (`lmms-eval` backend, atomic `mkdir` leases, resident weights, bisection, and full coverage verification; [design writeup](/2026/11/26/shardq-retryable-evaluation.html)).
+- **[GEMM-optimization](https://github.com/LioEinaudi/GEMM-optimization)** — CUDA FP32 GEMM optimization featuring loop unrolling, shared memory tiling, register tiling, benchmarking, and Nsight profiling.
+- **[CUDA PointPillars Preprocessing](https://github.com/LioEinaudi/CUDA-Accelerated-LiDAR-PointPillars-Preprocessing)** — C++/CUDA PointPillars LiDAR preprocessing pipeline with KITTI loading, CUDA range filtering, pillar scatter, BEV pseudo-image generation, and verification tests.
 
 ---
 

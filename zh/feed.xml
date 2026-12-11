@@ -1,0 +1,7 @@
+---
+layout: null
+lang: zh
+home_url: /zh/
+permalink: /zh/feed.xml
+---
+{% include atom.xml %}

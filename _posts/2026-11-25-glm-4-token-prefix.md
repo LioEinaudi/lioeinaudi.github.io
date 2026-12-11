@@ -1,8 +1,10 @@
 ---
 layout: post
 title: "How .Here Caused a False Failure in GLM-4's Batch-Invariance Test"
+description: "How five characters (.Here) caused a BPE re-tokenization shift in GLM-4's batch-invariance test, and how token-ID prefixes brought it from 59/64 to 64/64 (PR #53692)."
 date: 2026-11-25
 lang: en
+tags: [vLLM, Tokenizer, Determinism]
 translation_url: /zh/2026/11/25/glm-4-token-prefix.html
 ---
 
@@ -32,6 +34,8 @@ The failing response happened to contain the substring `…tree.Here`. Isolating
 During decode, GLM emitted `.` (`13`) on one step and `Here` (`8419`) on the next. Once `.` was sampled, it already occupied a slot in the sequence. On re-encoding, however, the BPE tokenizer saw the whole string at once and merged the period and the next four letters into a single vocabulary token (`89329`). Printed as strings, both prefixes read `.Here`, but the underlying tokenization had already shifted.
 
 Position 11 was the first step whose reconstructed prefix contained all of `.Here`. At that point, decode was predicting after `[…, 13, 8419]`, while prefill was predicting after `[…, 89329]`. Even with perfectly deterministic math, feeding two different token histories into the same model can change the next token — and on later positions that happened to pick the same token anyway, the logprobs still reflected two different prefixes.
+
+{% include diagram.html name="glm4-token-prefix-divergence" alt="Data-flow diagram comparing the decode path emitting tokens 13 and 8419, the broken re-encoded string path merging .Here into token 89329, and the PR #53692 token-ID prefix fix reaching 64/64 exact FP32 matches" caption="Figure 1. Why position 11 diverged: string reconstruction triggered a BPE merge of '.' (13) and 'Here' (8419) into a single token (89329), whereas passing token IDs directly preserves exact token boundaries." %}
 
 ## Changing only the prefix across 64 positions
 

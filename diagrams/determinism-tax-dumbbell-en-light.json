@@ -1,0 +1,19 @@
+{
+  "type": "bar",
+  "variant": "dumbbell",
+  "unit": "%",
+  "title": "The determinism tax before and after tuning",
+  "from": "Before (default)",
+  "to": "After (PR #53247)",
+  "data": [
+    ["H20 Latency Tax", 110, 59],
+    ["RTX 4090D Latency Tax", 73, 36],
+    ["H20 Throughput Tax", 35, 31],
+    ["RTX 4090D Throughput Tax", 29.9, 21.9]
+  ],
+  "lang": "en",
+  "skin": "light",
+  "fonts": "system",
+  "eyebrow": "",
+  "legend": false
+}

@@ -1,0 +1,45 @@
+{
+  "type": "tree",
+  "dir": "TB",
+  "title": "二分隔离样本 7",
+  "root": {
+    "label": "分片 0–7",
+    "sub": "达到重试上限 → 二分",
+    "children": [
+      {
+        "label": "0–3",
+        "sub": "已恢复 4 个样本 ✓"
+      },
+      {
+        "label": "4–7",
+        "sub": "失败 → 二分",
+        "children": [
+          {
+            "label": "4–5",
+            "sub": "已恢复 2 个样本 ✓"
+          },
+          {
+            "label": "6–7",
+            "sub": "失败 → 二分",
+            "children": [
+              {
+                "label": "6",
+                "sub": "已恢复 1 个样本 ✓"
+              },
+              {
+                "label": "7",
+                "sub": "已隔离 · missing_units: [7]",
+                "focal": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "lang": "zh-CN",
+  "skin": "light",
+  "fonts": "system",
+  "eyebrow": "",
+  "legend": false
+}

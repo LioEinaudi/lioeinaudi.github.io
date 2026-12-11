@@ -1,0 +1,9 @@
+<div class="link-list">
+  {% for item in include.links %}
+    {% if include.footer and item.icon == "pr" %}{% continue %}{% endif %}
+    {% assign href = item.url %}
+    {% assign first_char = href | slice: 0 %}
+    {% if first_char == "/" %}{% assign href = href | relative_url %}{% endif %}
+    <a href="{{ href | escape }}">{% if include.icons %}{% include icon.html name=item.icon %}{% endif %}{{ item.label | escape }}</a>
+  {% endfor %}
+</div>
