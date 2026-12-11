@@ -8,7 +8,8 @@ translation_url: /about/
 toc: false
 ---
 
-<img class="about-avatar" src="{{ '/assets/avatar.jpg' | relative_url }}" alt="赵锦彬" />
+{%- assign build_time = site.time | date: "%s" -%}
+<img class="about-avatar" width="136" height="136" src="{{ '/assets/avatar.jpg' | relative_url }}?v={{ site.github.build_revision | default: build_time | url_encode }}" alt="赵锦彬" />
 
 我是**赵锦彬**，网名 **Lio Einaudi**。我做 LLM 与多模态推理系统研究——GPU kernel、AI 编译器图优化、确定性推理。开源工作主要在 [vLLM](https://github.com/vllm-project/vllm/pulls?q=author%3ALioEinaudi)。
 
