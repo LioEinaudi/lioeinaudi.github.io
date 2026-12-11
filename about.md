@@ -5,7 +5,6 @@ description: About Jinbin Zhao (Lio Einaudi) — Inference Systems Engineer work
 permalink: /about/
 lang: en
 translation_url: /zh/about/
-toc: false
 ---
 
 {%- assign build_time = site.time | date: "%s" -%}

@@ -3,6 +3,14 @@ en:
     projects: "Projects"
     about: "About"
     lang_switch: "中文"
+  sidebar:
+    label: "On this page"
+    overview: "Overview"
+    contributions: "Contributions"
+    projects: "Projects"
+    posts: "Latest Posts"
+    about: "About"
+    back_to_top: "Back to top"
   theme:
     light_mode: "Switch to light mode"
     dark_mode: "Switch to dark mode"
@@ -33,6 +41,14 @@ zh:
     projects: "项目"
     about: "关于"
     lang_switch: "EN"
+  sidebar:
+    label: "页面导航"
+    overview: "概览"
+    contributions: "精选贡献"
+    projects: "精选项目"
+    posts: "最新文章"
+    about: "关于"
+    back_to_top: "回到顶部"
   theme:
     light_mode: "切换到浅色模式"
     dark_mode: "切换到深色模式"

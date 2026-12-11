@@ -1,18 +1,16 @@
 ---
 layout: default
 ---
-<article class="post">
-
-  <header class="post-header" data-reveal>
-    <h1 class="post-title">{{ page.title | escape }}</h1>
-  </header>
-
+<div class="doc-shell" id="top">
   {%- unless page.toc == false -%}
     {%- include toc.html -%}
   {%- endunless -%}
-
-  <div class="post-content" data-reveal>
-    {{ content }}
-  </div>
-
-</article>
+  <article class="post">
+    <header class="post-header" data-reveal>
+      <h1 class="post-title">{{ page.title | escape }}</h1>
+    </header>
+    <div class="post-content" data-reveal>
+      {{ content }}
+    </div>
+  </article>
+</div>
