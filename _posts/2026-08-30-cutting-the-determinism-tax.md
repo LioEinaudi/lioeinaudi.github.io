@@ -4,6 +4,8 @@ title: "Cutting the Determinism Tax: Making vLLM's Batch-Invariant Mode up to 1.
 description: "How profiling a single Triton kernel and pinning BLOCK_K cut vLLM's batch-invariant latency by up to 29.4% on H20 and 23.0% on RTX 4090D (PR #53247)."
 date: 2026-08-30
 lang: en
+topic: determinism
+featured: true
 tags: [vLLM, Triton, Determinism]
 translation_url: /zh/2026/08/30/cutting-the-determinism-tax.html
 ---

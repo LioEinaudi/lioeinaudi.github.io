@@ -4,6 +4,8 @@ title: "ShardQ 怎样把一次评测分给几十张随时会被收回的 GPU？"
 description: "拆解多模态评测调度器 ShardQ：如何通过共享文件系统原子抢锁、权重常驻显存、故障二分隔离与全覆盖合并校验，在 58–74 张可抢占 GPU 上稳定跑完基准评测。"
 date: 2026-11-26
 lang: zh
+topic: systems
+featured: true
 tags: [评测基础设施, 分布式调度, 可抢占 GPU]
 permalink: /zh/2026/11/26/shardq-retryable-evaluation.html
 translation_url: /2026/11/26/shardq-retryable-evaluation.html

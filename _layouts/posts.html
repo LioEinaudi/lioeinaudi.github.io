@@ -1,0 +1,102 @@
+---
+layout: default
+---
+{%- assign page_lang = page.lang | default: "en" -%}
+{%- assign ui = site.data.i18n[page_lang] -%}
+{%- assign posts_ui = ui.posts_page -%}
+{%- assign rss = ui.rss -%}
+{%- assign home_href = "/" -%}
+{%- if page_lang == "zh" -%}{%- assign home_href = "/zh/" -%}{%- endif -%}
+{%- assign lang_posts = site.posts | where: "lang", page_lang -%}
+{%- assign posts_by_year = lang_posts | group_by_exp: "post", "post.date | date: '%Y'" -%}
+{%- assign known_slugs = ui.topics | map: "slug" -%}
+{%- assign extra_topics = lang_posts | map: "topic" | compact | uniq -%}
+
+<div class="doc-shell" id="top">
+  {%- if posts_by_year.size >= 2 -%}
+    <nav class="toc side-nav archive-side-nav" aria-label="{{ ui.sidebar.years }}">
+      <p class="side-nav-title">{{ ui.sidebar.years }}</p>
+      <button class="toc-toggle" type="button" aria-controls="archive-year-nav" aria-expanded="false">{{ ui.sidebar.years }}</button>
+      <ul id="archive-year-nav" class="side-nav-list" data-scrollspy>
+        {%- for year_group in posts_by_year -%}
+          <li data-year-nav="{{ year_group.name }}">
+            <a href="#year-{{ year_group.name }}"{% if forloop.first %} class="active" aria-current="location"{% endif %}>{{ year_group.name }}</a>
+          </li>
+        {%- endfor -%}
+      </ul>
+      <div class="side-nav-footer">
+        <a class="side-nav-extra" href="{{ home_href | relative_url }}"><span aria-hidden="true">←</span> {{ ui.sidebar.home }}</a>
+        <a class="side-nav-top" href="#top" data-back-top><span aria-hidden="true">↑</span> {{ ui.sidebar.back_to_top }}</a>
+      </div>
+    </nav>
+  {%- endif -%}
+
+  <div class="archive-page"
+       data-posts-archive
+       data-singular="{{ posts_ui.post_singular | escape }}"
+       data-plural="{{ posts_ui.post_plural | escape }}"
+       data-status-template="{{ posts_ui.status_template | escape }}">
+    <header class="post-header archive-header" data-reveal>
+      <h1 class="post-title">{{ page.title | escape }}</h1>
+      <p class="archive-lead">{{ posts_ui.lead | escape }}</p>
+    </header>
+
+    {%- if lang_posts.size > 0 -%}
+      <div class="post-filters" role="group" aria-label="{{ posts_ui.filter_label | escape }}" data-reveal>
+        <button class="filter-pill is-active" type="button" data-filter="all" data-label="{{ posts_ui.all_label | escape }}" aria-pressed="true">
+          {{ posts_ui.all_label | escape }} <span class="filter-count">{{ lang_posts.size }}</span>
+        </button>
+        {%- for topic in ui.topics -%}
+          {%- assign topic_posts = lang_posts | where: "topic", topic.slug -%}
+          {%- if topic_posts.size > 0 -%}
+            <button class="filter-pill" type="button" data-filter="{{ topic.slug | escape }}" data-label="{{ topic.label | escape }}" aria-pressed="false">
+              {{ topic.label | escape }} <span class="filter-count">{{ topic_posts.size }}</span>
+            </button>
+          {%- endif -%}
+        {%- endfor -%}
+        {%- for slug in extra_topics -%}
+          {%- unless known_slugs contains slug -%}
+            {%- if slug != "" -%}
+              {%- assign topic_posts = lang_posts | where: "topic", slug -%}
+              {%- if topic_posts.size > 0 -%}
+                <button class="filter-pill" type="button" data-filter="{{ slug | escape }}" data-label="{{ slug | escape }}" aria-pressed="false">
+                  {{ slug | escape }} <span class="filter-count">{{ topic_posts.size }}</span>
+                </button>
+              {%- endif -%}
+            {%- endif -%}
+          {%- endunless -%}
+        {%- endfor -%}
+      </div>
+
+      <div class="filter-status" data-filter-status aria-live="polite" hidden>
+        <span data-filter-status-text></span>
+        <button class="filter-reset" type="button" data-filter-reset>{{ posts_ui.reset | escape }}</button>
+      </div>
+
+      {%- for year_group in posts_by_year -%}
+        <section class="archive-year{% if forloop.first %} is-first-visible{% endif %}" id="year-{{ year_group.name }}" data-year="{{ year_group.name }}" data-reveal>
+          <h2 class="archive-year-heading">
+            <span>{{ year_group.name }}</span>
+            <span class="archive-year-count" data-year-count>{{ year_group.size }} {% if year_group.size == 1 %}{{ posts_ui.post_singular }}{% else %}{{ posts_ui.post_plural }}{% endif %}</span>
+          </h2>
+          <ul class="post-list">
+            {%- for post in year_group.items -%}
+              <li{% if forloop.last %} class="is-last-visible"{% endif %} data-topic="{{ post.topic | default: '' | escape }}" data-reveal>
+                {% include post-meta.html entry=post body=post.content %}
+                <h3><a class="post-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3>
+                {% if site.show_excerpts %}{{ post.excerpt }}{% endif %}
+              </li>
+            {%- endfor -%}
+          </ul>
+        </section>
+      {%- endfor -%}
+
+      <p class="archive-empty" data-archive-empty hidden>{{ posts_ui.empty | escape }}</p>
+    {%- endif -%}
+
+    <p class="rss-subscribe archive-rss" data-reveal>{{ rss.subscribe_prefix }}<a href="{{ rss.feed_url | relative_url }}">{{ rss.feed_label }}</a>{{ rss.subscribe_suffix }}</p>
+  </div>
+</div>
+{%- assign build_time = site.time | date: "%s" -%}
+{%- assign asset_v = site.github.build_revision | default: build_time | url_encode -%}
+<script defer src="{{ '/assets/posts.js' | relative_url }}?v={{ asset_v }}"></script>

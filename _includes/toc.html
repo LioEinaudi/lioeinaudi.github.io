@@ -2,13 +2,24 @@
 {%- assign toc_ui = site.data.i18n[toc_lang] -%}
 {%- assign toc_label = toc_ui.post.toc | default: "Table of contents" -%}
 {%- assign home_href = "/" -%}
-{%- if toc_lang == "zh" -%}{%- assign home_href = "/zh/" -%}{%- endif -%}
+{%- assign posts_href = "/posts/" -%}
+{%- if toc_lang == "zh" -%}
+  {%- assign home_href = "/zh/" -%}
+  {%- assign posts_href = "/zh/posts/" -%}
+{%- endif -%}
+{%- if page.layout == "post" -%}
+  {%- assign back_href = posts_href -%}
+  {%- assign back_label = toc_ui.post.back_home -%}
+{%- else -%}
+  {%- assign back_href = home_href -%}
+  {%- assign back_label = toc_ui.sidebar.home -%}
+{%- endif -%}
 <nav class="toc side-nav" aria-label="{{ toc_label }}" hidden>
   <p class="side-nav-title">{{ toc_label }}</p>
   <button class="toc-toggle" type="button" aria-controls="toc-list" aria-expanded="false">{{ toc_label }}</button>
   <ul id="toc-list" class="side-nav-list" data-scrollspy></ul>
   <div class="side-nav-footer">
-    <a class="side-nav-extra" href="{{ home_href | relative_url }}"><span aria-hidden="true">←</span> {{ toc_ui.post.back_home }}</a>
+    <a class="side-nav-extra" href="{{ back_href | relative_url }}"><span aria-hidden="true">←</span> {{ back_label }}</a>
     <a class="side-nav-top" href="#top" data-back-top><span aria-hidden="true">↑</span> {{ toc_ui.sidebar.back_to_top }}</a>
   </div>
 </nav>

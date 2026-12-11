@@ -123,7 +123,7 @@
         let id = raw;
         try { id = decodeURIComponent(raw); } catch (error) {}
         const target = document.getElementById(id);
-        if (target) items.push({ link, target, id });
+        if (target && !target.hidden) items.push({ link, target, id });
       }
       if (items.length > 0) spyGroups.push({ list, items });
     }

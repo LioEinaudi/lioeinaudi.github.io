@@ -4,6 +4,8 @@ title: "How .Here Caused a False Failure in GLM-4's Batch-Invariance Test"
 description: "How five characters (.Here) caused a BPE re-tokenization shift in GLM-4's batch-invariance test, and how token-ID prefixes brought it from 59/64 to 64/64 (PR #53692)."
 date: 2026-11-25
 lang: en
+topic: determinism
+featured: true
 tags: [vLLM, Tokenizer, Determinism]
 translation_url: /zh/2026/11/25/glm-4-token-prefix.html
 ---

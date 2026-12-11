@@ -4,6 +4,8 @@ title: "削减确定性税：让 vLLM 的 Batch-Invariant 模式最高提速 1.4
 description: "通过定位单个 Triton 算子并在按 M 分桶调优时锁死 BLOCK_K，将 vLLM 批不变模式在 H20 与 RTX 4090D 上的延迟最高降低 29.4%（PR #53247）。"
 date: 2026-08-30
 lang: zh
+topic: determinism
+featured: true
 tags: [vLLM, Triton, 确定性推理]
 permalink: /zh/2026/08/30/cutting-the-determinism-tax.html
 translation_url: /2026/08/30/cutting-the-determinism-tax.html
