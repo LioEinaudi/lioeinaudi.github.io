@@ -1,0 +1,304 @@
+{
+  "block-k-invariance": {
+    "en": {
+      "shape": {
+        "input": "Runtime matrix dimensions `M`, `N`, and `K` for this linear projection.",
+        "output": "`(N, K)` pins `BLOCK_K`; runtime `M` selects the scheduling bucket."
+      },
+      "lookup": {
+        "input": "Runtime `M` and the device config table resolved once at init.",
+        "output": "Matching M-bucket via linear scan over a sorted tuple (`≤10` entries, `torch.compile`-safe)."
+      },
+      "tune": {
+        "input": "Selected M-bucket and its swept tuning entry.",
+        "output": "Launch parameters `BLOCK_M`, `BLOCK_N`, `num_warps`, and `num_stages` (scheduling only)."
+      },
+      "pin": {
+        "input": "Weight shape `(N, K)`, shared across every batch size `M`.",
+        "output": "One constant `BLOCK_K` per `(N, K)`, keeping the K-loop reduction order identical."
+      },
+      "kernel": {
+        "input": "Input tensors, bucket-specific tile scheduling, and the pinned `BLOCK_K`.",
+        "output": "Matrix product from `matmul_kernel_persistent` with identical FP reduction order."
+      },
+      "match": {
+        "input": "FP32 logprobs from greedy single-request and batch-32 probe runs.",
+        "output": "Bit-exact FP32 logprob equality verified across batch compositions."
+      }
+    },
+    "zh": {
+      "shape": {
+        "input": "本次线性层矩阵乘的运行时维度 `M`、`N`、`K`。",
+        "output": "`(N, K)` 锁定 `BLOCK_K`，运行时 `M` 送入分桶查表。"
+      },
+      "lookup": {
+        "input": "运行时 `M` 与初始化时一次性解析缓存的设备配置表。",
+        "output": "在不超过 10 项的有序元组上线性扫描选出匹配桶（可被 `torch.compile` 安全追踪）。"
+      },
+      "tune": {
+        "input": "选中的 M 桶及对应的参数扫描最优配置。",
+        "output": "本次启动的 `BLOCK_M`、`BLOCK_N`、`num_warps` 和 `num_stages`（仅影响调度）。"
+      },
+      "pin": {
+        "input": "所有批大小 `M` 共用的固定权重形状 `(N, K)`。",
+        "output": "该形状唯一的常量 `BLOCK_K`，保证 K 维浮点规约顺序完全一致。"
+      },
+      "kernel": {
+        "input": "输入矩阵、按桶选择的调度分块参数，以及锁死的 `BLOCK_K`。",
+        "output": "`matmul_kernel_persistent` 输出跨 batch 规约顺序一致的矩阵乘结果。"
+      },
+      "match": {
+        "input": "单条探针与混入 batch=32 运行得到的 FP32 logprob。",
+        "output": "跨批次逐位比对通过，确认确定性保证无损。"
+      }
+    }
+  },
+  "determinism-tax-dumbbell": {
+    "en": {
+      "H20 Latency Tax": {
+        "before": "110%",
+        "after": "59%",
+        "delta": "−51 pp",
+        "note": "Compiled Qwen3-1.7B on NVIDIA H20 (sm90). E2E batch-8 latency dropped 29.4% (1.42×) and batch-32 dropped 19.0%."
+      },
+      "RTX 4090D Latency Tax": {
+        "before": "73%",
+        "after": "36%",
+        "delta": "−37 pp",
+        "note": "Compiled Qwen3-1.7B on RTX 4090D (sm89). E2E batch-8 latency dropped 23.0% and batch-32 dropped 16.5%."
+      },
+      "H20 Throughput Tax": {
+        "before": "35.0%",
+        "after": "31.0%",
+        "delta": "−4.0 pp",
+        "note": "Decode GEMMs jumped 2.8× (`0.21× → 0.59×` vs `torch`), lifting overall serving throughput by +3.4% on H20."
+      },
+      "RTX 4090D Throughput Tax": {
+        "before": "29.9%",
+        "after": "21.9%",
+        "delta": "−8.0 pp",
+        "note": "Decode GEMMs jumped 3.0× (`0.25× → 0.77×` vs `torch`), lifting overall serving throughput by +12.0% on RTX 4090D."
+      }
+    },
+    "zh": {
+      "H20 延迟税": {
+        "before": "110%",
+        "after": "59%",
+        "delta": "−51 个百分点",
+        "note": "NVIDIA H20（sm90）编译模式 Qwen3-1.7B：batch 8 端到端延迟降低 29.4%（1.42×），batch 32 降低 19.0%。"
+      },
+      "RTX 4090D 延迟税": {
+        "before": "73%",
+        "after": "36%",
+        "delta": "−37 个百分点",
+        "note": "RTX 4090D（sm89）编译模式 Qwen3-1.7B：batch 8 端到端延迟降低 23.0%，batch 32 降低 16.5%。"
+      },
+      "H20 吞吐税": {
+        "before": "35.0%",
+        "after": "31.0%",
+        "delta": "−4.0 个百分点",
+        "note": "Decode GEMM 提速 2.8×（相对 `torch` 从 `0.21× → 0.59×`），H20 端到端服务吞吐提升 +3.4%。"
+      },
+      "RTX 4090D 吞吐税": {
+        "before": "29.9%",
+        "after": "21.9%",
+        "delta": "−8.0 个百分点",
+        "note": "Decode GEMM 提速 3.0×（相对 `torch` 从 `0.25× → 0.77×`），RTX 4090D 端到端服务吞吐提升 +12.0%。"
+      }
+    }
+  },
+  "glm4-token-prefix-divergence": {
+    "en": {
+      "decode": {
+        "input": "Greedy decode stream on GLM-4-9B-Chat at steps 9–10.",
+        "output": "Emits two separate tokens: `.` (`13`) followed by `Here` (`8419`)."
+      },
+      "ref-prefix": {
+        "input": "Original prompt IDs concatenated with generated token IDs before position 11.",
+        "output": "Reference prefix ending in `[…, 13, 8419]`."
+      },
+      "ref": {
+        "input": "Decode KV state after `[…, 13, 8419]`.",
+        "output": "Reference token ID and exact FP32 logprob recorded for position 11."
+      },
+      "string": {
+        "input": "Generated text decoded from tokens and appended back onto the prompt string.",
+        "output": "Reconstructed string ending in `…tree.Here`, erasing original token boundaries."
+      },
+      "bpe": {
+        "input": "Full concatenated string `…tree.Here` passed back through GLM-4's BPE tokenizer.",
+        "output": "Merges `.` + `Here` into single vocabulary token `[89329]` instead of `[13, 8419]`."
+      },
+      "drift": {
+        "input": "Prefill predictions after `[…, 89329]` compared against decode references.",
+        "output": "Only `59/64` match: position 11 picks a different token, and positions 12–15 drift up to `~0.16`."
+      },
+      "fix": {
+        "input": "`decode_output.prompt_token_ids` + `generated_ids[:i]` read straight off decode output.",
+        "output": "Builds `TokensPrompt(prompt_token_ids=prefix_ids)` without string round-tripping."
+      },
+      "preserved": {
+        "input": "`TokensPrompt` passed to single-token prefill at position 11.",
+        "output": "Identical prefix suffix `[…, 13, 8419]` matching decode token-for-token."
+      },
+      "exact": {
+        "input": "Controlled A/B run on the same RTX 4090D engine across all 64 positions.",
+        "output": "`64/64` positions match in both token ID and exact FP32 logprob (all 19 suite tests pass)."
+      }
+    },
+    "zh": {
+      "decode": {
+        "input": "GLM-4-9B-Chat 贪心生成第 9–10 步的输出流。",
+        "output": "依次产出两个独立 token：`.`（`13`）和 `Here`（`8419`）。"
+      },
+      "ref-prefix": {
+        "input": "原始 prompt ID 拼接位置 11 之前实际生成的 token ID。",
+        "output": "参考前缀序列以 `[…, 13, 8419]` 结尾。"
+      },
+      "ref": {
+        "input": "前缀 `[…, 13, 8419]` 之后的 decode 推理状态。",
+        "output": "记录位置 11 的参考 token ID 与精确 FP32 logprob。"
+      },
+      "string": {
+        "input": "把已生成的 token 解码成文本，再拼回原始 prompt 字符串。",
+        "output": "得到以 `…tree.Here` 结尾的字符串，原有的 token 切分边界随之丢失。"
+      },
+      "bpe": {
+        "input": "整段拼接字符串 `…tree.Here` 被再次送入 GLM-4 的 BPE 分词器。",
+        "output": "`.` 与 `Here` 被合并成词表里的单个 token `[89329]`，不再是 `[13, 8419]`。"
+      },
+      "drift": {
+        "input": "基于 `[…, 89329]` 算出的 prefill 预测与 decode 参考值逐位对比。",
+        "output": "仅 `59/64` 匹配：位置 11 选出不同 token，位置 12–15 logprob 偏差最高约 `0.16`。"
+      },
+      "fix": {
+        "input": "直接从 decode 输出读取 `prompt_token_ids` 与切片 `generated_ids[:i]`。",
+        "output": "构造 `TokensPrompt(prompt_token_ids=prefix_ids)`，彻底绕过字符串重编码。"
+      },
+      "preserved": {
+        "input": "位置 11 传给单步 prefill 的 `TokensPrompt`。",
+        "output": "前缀后缀与 decode 完全一致，仍为 `[…, 13, 8419]`。"
+      },
+      "exact": {
+        "input": "同一张 RTX 4090D、同一引擎实例下全部 64 个位置的对照验证。",
+        "output": "`64/64` 位置的 token ID 与 FP32 logprob 均逐位匹配，套件 19 项测试全过。"
+      }
+    }
+  },
+  "shardq-architecture": {
+    "en": {
+      "job": {
+        "input": "Model, benchmark tasks, protocol, and target resource pool.",
+        "output": "Registered job pinning backend, launcher, `lmms-eval` Git revision, and import path."
+      },
+      "sched": {
+        "input": "Job spec, ledger progress, lease heartbeats, and launcher liveness reports.",
+        "output": "Dynamically sized shard ranges, worker scale requests, and reclaimed retry work."
+      },
+      "launcher": {
+        "input": "Worker allocation and liveness probes from the scheduler.",
+        "output": "Single-GPU workers spun up from the cloud idle-GPU queue plus liveness status."
+      },
+      "fs": {
+        "input": "Staged shard directories, atomic `mkdir lease/` claims, and attempt outputs.",
+        "output": "Durable lease state, validated `records.jsonl`, and completion markers surviving restarts."
+      },
+      "workers": {
+        "input": "Claimed sample range (e.g. `8–15`) with model weights kept resident across compatible shards.",
+        "output": "Validated per-sample predictions written to `records.jsonl` plus attempt completion marker."
+      },
+      "merge": {
+        "input": "One successful attempt per shard and expected index range (`0..5009` for DynaMath).",
+        "output": "Checksum-verified, deduplicated `complete` (or explicit `partial`) benchmark score."
+      }
+    },
+    "zh": {
+      "job": {
+        "input": "模型、评测任务、评测协议与目标资源池配置。",
+        "output": "完成任务注册，锁定 backend、launcher 以及 `lmms-eval` Git 版本与导入路径。"
+      },
+      "sched": {
+        "input": "任务配置、共享账本进度、租约心跳与 launcher 上报的存活状态。",
+        "output": "按需动态切分待领分片、申请补卡，并在抢占后回收分片重试。"
+      },
+      "launcher": {
+        "input": "调度器发出的 GPU worker 申请与存活检查请求。",
+        "output": "从云端空闲 GPU 队列拉起单卡 worker，并持续返回存活状态。"
+      },
+      "fs": {
+        "input": "待领分片目录、原子 `mkdir lease/` 抢锁请求与各次执行的落盘文件。",
+        "output": "持久化租约状态、通过校验的 `records.jsonl` 与完成标记，支持调度器随时重启恢复。"
+      },
+      "workers": {
+        "input": "抢到的样本区间（如 `8–15`），兼容配置下模型权重常驻显存免重复加载。",
+        "output": "覆盖全区间校验通过后写出 `records.jsonl` 与完成标记，随即继续领下一片。"
+      },
+      "merge": {
+        "input": "每个已完成分片的一次成功执行，以及预期编号范围（如 DynaMath `0..5009`）。",
+        "output": "核对校验和、去重并验证索引全覆盖后，产出 `complete` 或显式 `partial` 分数。"
+      }
+    }
+  },
+  "shardq-bisection-tree": {
+    "en": {
+      "whole": {
+        "input": "Shard `0–7` hits its execution-error or preemption retry limit.",
+        "output": "Bisection splits the 8-sample range into `0–3` and `4–7`."
+      },
+      "left": {
+        "input": "Re-run the clean half `0–3`.",
+        "output": "Recovers 4 valid sample records (`0`, `1`, `2`, `3`)."
+      },
+      "right": {
+        "input": "Sub-shard `4–7` still fails on every attempt.",
+        "output": "Splits again into `4–5` and `6–7`."
+      },
+      "middle": {
+        "input": "Re-run sub-shard `4–5`.",
+        "output": "Recovers 2 valid sample records (`4`, `5`)."
+      },
+      "tail": {
+        "input": "Sub-shard `6–7` still fails on every attempt.",
+        "output": "Splits to single-sample shards `6` and `7`."
+      },
+      "six": {
+        "input": "Run sample `6` on its own.",
+        "output": "Recovers sample `6` (7 of 8 samples saved in shard `0–7`)."
+      },
+      "seven": {
+        "input": "Single sample `7` still raises an exception.",
+        "output": "Quarantined; final partition report records `23/24` coverage with `missing_units: [7]`."
+      }
+    },
+    "zh": {
+      "whole": {
+        "input": "分片 `0–7` 达到执行错误或抢占重试上限。",
+        "output": "触发二分，将 8 条样本对半拆为 `0–3` 和 `4–7`。"
+      },
+      "left": {
+        "input": "重跑无故障的左半片 `0–3`。",
+        "output": "成功救回 4 条样本记录（`0`、`1`、`2`、`3`）。"
+      },
+      "right": {
+        "input": "右半片 `4–7` 依然反复报错。",
+        "output": "继续对半拆分为 `4–5` 与 `6–7`。"
+      },
+      "middle": {
+        "input": "重跑子分片 `4–5`。",
+        "output": "成功救回 2 条样本记录（`4`、`5`）。"
+      },
+      "tail": {
+        "input": "子分片 `6–7` 依然反复报错。",
+        "output": "拆为单样本分片 `6` 和 `7`。"
+      },
+      "six": {
+        "input": "单独运行样本 `6`。",
+        "output": "成功救回样本 `6`（`0–7` 分片共救回 7/8 条）。"
+      },
+      "seven": {
+        "input": "单独运行样本 `7` 仍抛出异常。",
+        "output": "精准隔离样本 `7`，分区报告记录覆盖率 `23/24` 与 `missing_units: [7]`。"
+      }
+    }
+  }
+}

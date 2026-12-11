@@ -15,5 +15,7 @@
   "skin": "light",
   "fonts": "system",
   "eyebrow": "",
-  "legend": false
+  "legend": false,
+  "motion": "none",
+  "focal": "H20 延迟税"
 }

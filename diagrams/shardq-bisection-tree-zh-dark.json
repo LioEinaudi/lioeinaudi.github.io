@@ -3,32 +3,39 @@
   "dir": "TB",
   "title": "二分隔离样本 7",
   "root": {
+    "id": "whole",
     "label": "分片 0–7",
     "sub": "达到重试上限 → 二分",
     "children": [
       {
+        "id": "left",
         "label": "0–3",
-        "sub": "已恢复 4 个样本 ✓"
+        "sub": "已恢复 4 个样本"
       },
       {
+        "id": "right",
         "label": "4–7",
         "sub": "失败 → 二分",
         "children": [
           {
+            "id": "middle",
             "label": "4–5",
-            "sub": "已恢复 2 个样本 ✓"
+            "sub": "已恢复 2 个样本"
           },
           {
+            "id": "tail",
             "label": "6–7",
             "sub": "失败 → 二分",
             "children": [
               {
+                "id": "six",
                 "label": "6",
-                "sub": "已恢复 1 个样本 ✓"
+                "sub": "已恢复 1 个样本"
               },
               {
-                "label": "7",
-                "sub": "已隔离 · missing_units: [7]",
+                "id": "seven",
+                "label": "7 · 已隔离",
+                "sub": "missing_units: [7]",
                 "focal": true
               }
             ]
@@ -41,5 +48,6 @@
   "skin": "dark",
   "fonts": "system",
   "eyebrow": "",
-  "legend": false
+  "legend": false,
+  "motion": "none"
 }

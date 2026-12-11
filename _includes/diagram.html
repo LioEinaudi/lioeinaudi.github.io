@@ -1,10 +1,16 @@
 {%- assign diagram_lang = page.lang | default: "en" -%}
 {%- assign dimensions = site.data.diagram_sizes[include.name][diagram_lang] -%}
+{%- assign build_time = site.time | date: "%s" -%}
+{%- assign diagram_v = site.github.build_revision | default: build_time | url_encode -%}
 {%- capture diagram_path -%}{{ '/assets/diagrams/' | relative_url }}{{ include.name }}-{{ diagram_lang }}{%- endcapture -%}
-<figure class="diagram-figure" data-reveal>
-  <div class="diagram-frame" tabindex="0" role="region" aria-label="{{ include.alt | escape }}" style="--diagram-min-width: {{ dimensions[0] | times: 0.85 | round }}px">
-    <img class="diagram-img diagram-light" src="{{ diagram_path }}-light.svg" alt="{{ include.alt | escape }}" width="{{ dimensions[0] }}" height="{{ dimensions[1] }}" loading="lazy">
-    <!-- diagram-dark:start --><img class="diagram-img diagram-dark" src="{{ diagram_path }}-dark.svg" alt="{{ include.alt | escape }}" width="{{ dimensions[0] }}" height="{{ dimensions[1] }}" loading="lazy"><!-- diagram-dark:end -->
+<figure class="diagram-figure" id="figure-{{ include.name }}" data-reveal>
+  <div class="diagram-frame" style="--diagram-ratio: {{ dimensions[0] }} / {{ dimensions[1] }}; --diagram-width: {{ dimensions[0] }}px; --diagram-fit: {{ dimensions[0] | times: 460.0 | divided_by: dimensions[1] | round }}px" data-embed-src="{{ diagram_path }}.html?v={{ diagram_v }}">
+    <div class="diagram-viewport">
+      <div class="diagram-canvas">
+        <img class="diagram-img diagram-light" src="{{ diagram_path }}-light.svg?v={{ diagram_v }}" alt="{{ include.alt | escape }}" width="{{ dimensions[0] }}" height="{{ dimensions[1] }}" loading="lazy">
+        <!-- diagram-dark:start --><img class="diagram-img diagram-dark" src="{{ diagram_path }}-dark.svg?v={{ diagram_v }}" alt="{{ include.alt | escape }}" width="{{ dimensions[0] }}" height="{{ dimensions[1] }}" loading="lazy"><!-- diagram-dark:end -->
+      </div>
+    </div>
   </div>
-  <figcaption>{{ include.caption | escape }} <a href="{{ diagram_path }}.html" target="_blank" rel="noopener">{{ site.data.i18n[diagram_lang].post.interactive_diagram }} <span aria-hidden="true">↗</span></a></figcaption>
+  <figcaption>{{ include.caption | escape }} <a class="diagram-fallback-link" href="{{ diagram_path }}.html" target="_blank" rel="noopener">{{ site.data.i18n[diagram_lang].post.interactive_diagram }} <span aria-hidden="true">↗</span></a></figcaption>
 </figure>
