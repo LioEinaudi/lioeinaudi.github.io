@@ -47,6 +47,8 @@ I'm **Jinbin Zhao (赵锦彬)**, online as **Lio Einaudi**. I work on LLM and mu
 
 ## Awards
 
+- **IEEEXtreme 20.0** — Global Rank 35/8683, 2026.
+- **IEEEXtreme 19.0** — Global Rank 1018/8169, 2025.
 - **Lanqiao Cup National Software Competition (蓝桥杯)** — National Third Prize, C/C++ University Group A, 2025.
 
 ---
