@@ -37,7 +37,7 @@ layout: default
     <nav class="post-nav" data-reveal aria-label="{{ ui.back_home }}">
       {% if older %}<a class="older" rel="prev" href="{{ older.url | relative_url }}"><small>← {{ ui.prev }}</small>{{ older.title | escape }}</a>{% endif %}
       {% if newer %}<a class="newer" rel="next" href="{{ newer.url | relative_url }}"><small>{{ ui.next }} →</small>{{ newer.title | escape }}</a>{% endif %}
-      <a class="all-posts" href="{% if page_lang == 'zh' %}{{ '/zh/' | relative_url }}{% else %}{{ '/' | relative_url }}{% endif %}#posts">{{ ui.back_home }}</a>
+      <a class="all-posts" href="{% if page_lang == 'zh' %}{{ '/zh/posts/' | relative_url }}{% else %}{{ '/posts/' | relative_url }}{% endif %}">{{ ui.back_home }}</a>
     </nav>
     <a class="u-url" href="{{ page.url | relative_url }}" hidden></a>
   </article>

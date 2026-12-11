@@ -4,6 +4,8 @@ title: "How ShardQ Runs One Evaluation Across Dozens of Preemptible GPUs"
 description: "Inside ShardQ: a filesystem-backed scheduler that slices multimodal evaluations into retryable shards across 58–74 preemptible GPUs with atomic leases and bisection."
 date: 2026-11-26
 lang: en
+topic: systems
+featured: true
 tags: [Eval Infra, Distributed Systems, Preemptible GPUs]
 permalink: /2026/11/26/shardq-retryable-evaluation.html
 translation_url: /zh/2026/11/26/shardq-retryable-evaluation.html

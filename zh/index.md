@@ -5,5 +5,5 @@ description: 关于大语言模型与多模态推理系统的笔记，记录 GPU
 permalink: /zh/
 lang: zh
 translation_url: /
-list_title: 最新文章
+list_title: 精选文章
 ---

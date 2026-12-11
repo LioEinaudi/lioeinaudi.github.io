@@ -1,6 +1,7 @@
 en:
   nav:
     projects: "Projects"
+    posts: "Posts"
     about: "About"
     lang_switch: "中文"
   sidebar:
@@ -8,9 +9,32 @@ en:
     overview: "Overview"
     contributions: "Contributions"
     projects: "Projects"
-    posts: "Latest Posts"
+    posts: "Selected Posts"
+    all_posts: "All Posts"
+    years: "Years"
+    home: "Home"
     about: "About"
     back_to_top: "Back to top"
+  home:
+    all_posts: "All posts"
+  posts_page:
+    lead: "Technical notes on LLM inference systems, GPU kernels, compiler graphs, deterministic inference, and evaluation infrastructure."
+    all_label: "All"
+    filter_label: "Filter posts by topic"
+    post_singular: "post"
+    post_plural: "posts"
+    status_template: "Showing {count} {unit} in {topic}"
+    reset: "Show all"
+    empty: "No posts in this topic yet."
+  topics:
+    - slug: determinism
+      label: "Determinism"
+    - slug: kernels
+      label: "Kernels & Compilers"
+    - slug: systems
+      label: "Systems & Infra"
+    - slug: notes
+      label: "Notes"
   theme:
     light_mode: "Switch to light mode"
     dark_mode: "Switch to dark mode"
@@ -39,6 +63,7 @@ en:
 zh:
   nav:
     projects: "项目"
+    posts: "文章"
     about: "关于"
     lang_switch: "EN"
   sidebar:
@@ -46,9 +71,32 @@ zh:
     overview: "概览"
     contributions: "精选贡献"
     projects: "精选项目"
-    posts: "最新文章"
+    posts: "精选文章"
+    all_posts: "全部文章"
+    years: "年份"
+    home: "返回首页"
     about: "关于"
     back_to_top: "回到顶部"
+  home:
+    all_posts: "全部文章"
+  posts_page:
+    lead: "关于 LLM 推理系统、GPU 算子、编译器图优化、确定性推理与评测基础设施的技术笔记。"
+    all_label: "全部"
+    filter_label: "按主题筛选文章"
+    post_singular: "篇"
+    post_plural: "篇"
+    status_template: "当前显示 {count} {unit} · 主题：{topic}"
+    reset: "查看全部"
+    empty: "该主题下暂无文章。"
+  topics:
+    - slug: determinism
+      label: "确定性推理"
+    - slug: kernels
+      label: "算子与编译器"
+    - slug: systems
+      label: "系统与基建"
+    - slug: notes
+      label: "随笔与笔记"
   theme:
     light_mode: "切换到浅色模式"
     dark_mode: "切换到深色模式"

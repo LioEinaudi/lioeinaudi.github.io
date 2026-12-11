@@ -2,12 +2,15 @@
 {% assign nav = site.data.i18n[page_lang].nav %}
 {% assign home_path = "/" %}
 {% if page_lang == "zh" %}{% assign home_path = "/zh/" %}{% endif %}
+{% assign posts_path = home_path | append: "posts/" %}
+{% assign about_path = home_path | append: "about/" %}
 <header class="site-header">
   <div class="wrapper masthead">
     <a class="site-title" rel="author" href="{{ home_path | relative_url }}">{{ site.title | escape }}</a>
     <nav class="site-nav">
       <a class="page-link" href="{{ home_path | relative_url }}#projects">{{ nav.projects }}</a>
-      <a class="page-link" href="{{ home_path | append: 'about/' | relative_url }}">{{ nav.about }}</a>
+      <a class="page-link{% if page.url == posts_path or page.layout == 'post' %} is-active{% endif %}" href="{{ posts_path | relative_url }}"{% if page.url == posts_path %} aria-current="page"{% endif %}>{{ nav.posts }}</a>
+      <a class="page-link{% if page.url == about_path %} is-active{% endif %}" href="{{ about_path | relative_url }}"{% if page.url == about_path %} aria-current="page"{% endif %}>{{ nav.about }}</a>
       {% if page.translation_url %}<a class="page-link lang-switch" href="{{ page.translation_url | relative_url }}">{{ nav.lang_switch }}</a>{% endif %}
       {% include theme-toggle.html %}
     </nav>

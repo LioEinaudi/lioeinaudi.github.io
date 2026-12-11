@@ -4,6 +4,8 @@ title: ".Here 怎么让 GLM-4 的一致性测试误报？"
 description: "五个字符 .Here 如何触发 BPE 重分词导致 GLM-4 批不变测试误报，以及改用 token ID 前缀后如何将匹配率从 59/64 提升至 64/64（PR #53692）。"
 date: 2026-11-25
 lang: zh
+topic: determinism
+featured: true
 tags: [vLLM, 分词器, 确定性推理]
 permalink: /zh/2026/11/25/glm-4-token-prefix.html
 translation_url: /2026/11/25/glm-4-token-prefix.html
