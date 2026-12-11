@@ -1,8 +1,16 @@
-{%- assign toc_label = "Table of contents" -%}
-{%- if page.lang == "zh" -%}{%- assign toc_label = "目录" -%}{%- endif -%}
-<nav class="toc" aria-label="{{ toc_label }}" hidden>
+{%- assign toc_lang = page.lang | default: "en" -%}
+{%- assign toc_ui = site.data.i18n[toc_lang] -%}
+{%- assign toc_label = toc_ui.post.toc | default: "Table of contents" -%}
+{%- assign home_href = "/" -%}
+{%- if toc_lang == "zh" -%}{%- assign home_href = "/zh/" -%}{%- endif -%}
+<nav class="toc side-nav" aria-label="{{ toc_label }}" hidden>
+  <p class="side-nav-title">{{ toc_label }}</p>
   <button class="toc-toggle" type="button" aria-controls="toc-list" aria-expanded="false">{{ toc_label }}</button>
-  <ul id="toc-list"></ul>
+  <ul id="toc-list" class="side-nav-list" data-scrollspy></ul>
+  <div class="side-nav-footer">
+    <a class="side-nav-extra" href="{{ home_href | relative_url }}"><span aria-hidden="true">←</span> {{ toc_ui.post.back_home }}</a>
+    <a class="side-nav-top" href="#top" data-back-top><span aria-hidden="true">↑</span> {{ toc_ui.sidebar.back_to_top }}</a>
+  </div>
 </nav>
 <script>
   document.addEventListener('DOMContentLoaded', function () {
@@ -12,30 +20,24 @@
     var heads = content.querySelectorAll('h2[id], h3[id]');
     if (heads.length < 2) { toc.remove(); return; }
     var ul = toc.querySelector('ul');
-    heads.forEach(function (h) {
+    heads.forEach(function (h, idx) {
       var li = document.createElement('li');
       li.className = 'toc-' + h.tagName.toLowerCase();
       var a = document.createElement('a');
       a.href = '#' + h.id;
       a.textContent = h.textContent;
+      if (idx === 0) {
+        a.classList.add('active');
+        a.setAttribute('aria-current', 'location');
+      }
       li.appendChild(a);
       ul.appendChild(li);
     });
-    var toggle = toc.querySelector('button');
+    var toggle = toc.querySelector('.toc-toggle');
     toggle.addEventListener('click', function () {
       toggle.setAttribute('aria-expanded', toggle.getAttribute('aria-expanded') === 'false');
     });
     toc.hidden = false;
-    var links = toc.querySelectorAll('a');
-    var obs = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) {
-          links.forEach(function (l) {
-            l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id);
-          });
-        }
-      });
-    }, { rootMargin: '0px 0px -70% 0px' });
-    heads.forEach(function (h) { obs.observe(h); });
+    if (window.refreshScrollspy) window.refreshScrollspy();
   });
 </script>

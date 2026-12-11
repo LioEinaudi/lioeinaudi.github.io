@@ -3,61 +3,80 @@ layout: default
 ---
 {% assign page_lang = page.lang | default: "en" %}
 {% assign home = site.data.home[page_lang] %}
-{% assign rss = site.data.i18n[page_lang].rss %}
-<div class="home">
-  <section class="home-hero" data-reveal>
-    <div>
-      <h1>{{ home.hero.name | escape }}</h1>
-      <p class="hero-role">{{ home.hero.role | escape }}</p>
-      <p class="affiliation">{{ home.hero.affiliation | escape }}</p>
-      <p class="hero-bio">{{ home.hero.bio_html }}</p>
-      {% include link-list.html links=home.hero.links icons=true %}
-    </div>
-    {%- assign build_time = site.time | date: "%s" -%}
-    {%- assign avatar_v = site.github.build_revision | default: build_time | url_encode -%}
-    <img class="hero-avatar" width="160" height="160" src="{{ home.hero.avatar | relative_url }}?v={{ avatar_v }}" alt="{{ home.hero.avatar_alt | escape }}">
-  </section>
-  <section class="home-section" id="contributions">
-    <h2 data-reveal>{{ home.contributions_heading }}</h2>
-    <div class="card-grid">
-      {% for item in home.contributions %}
-        <article class="home-card" data-reveal>
-          <span class="tag-pill">{{ item.tag | escape }}</span>
-          <p class="metric">{{ item.metric | escape }}</p>
-          <p class="metric-sub">{{ item.metric_sub | escape }}</p>
-          <h3>{{ item.title | escape }}</h3>
-          <p>{{ item.detail }}</p>
-          {% include link-list.html links=item.links %}
-        </article>
-      {% endfor %}
-    </div>
-    <p class="benchmark-note" data-reveal>{{ home.benchmark_note }}</p>
-  </section>
-  <section class="home-section" id="projects">
-    <h2 data-reveal>{{ home.projects_heading }}</h2>
-    <div class="card-grid">
-      {% for project in home.projects %}
-        <article class="home-card project-card" data-reveal>
-          <span class="tag-pill">{{ project.tag | escape }}</span>
-          <h3>{{ project.name | escape }}</h3>
-          <p>{{ project.description }}</p>
-          {% include link-list.html links=project.links %}
-        </article>
-      {% endfor %}
-    </div>
-  </section>
-  <section class="home-section" id="posts">
-    <h2 data-reveal>{{ page.list_title }}</h2>
-    {% assign posts = site.posts | where: "lang", page_lang %}
-    <ul class="post-list">
-      {% for post in posts %}
-        <li data-reveal>
-          {% include post-meta.html entry=post body=post.content %}
-          <h3><a class="post-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3>
-          {% if site.show_excerpts %}{{ post.excerpt }}{% endif %}
-        </li>
-      {% endfor %}
+{% assign ui = site.data.i18n[page_lang] %}
+{% assign rss = ui.rss %}
+{% assign sidebar = ui.sidebar %}
+{% assign about_url = "/about/" %}
+{% if page_lang == "zh" %}{% assign about_url = "/zh/about/" %}{% endif %}
+<div class="home-shell" id="top">
+  <nav class="side-nav home-side-nav" aria-label="{{ sidebar.label }}">
+    <p class="side-nav-title">{{ sidebar.label }}</p>
+    <ul class="side-nav-list" data-scrollspy>
+      <li><a href="#top" class="active" aria-current="location">{{ sidebar.overview }}</a></li>
+      <li><a href="#contributions">{{ sidebar.contributions }}</a></li>
+      <li><a href="#projects">{{ sidebar.projects }}</a></li>
+      <li><a href="#posts">{{ sidebar.posts }}</a></li>
     </ul>
-    <p class="rss-subscribe" data-reveal>{{ rss.subscribe_prefix }}<a href="{{ rss.feed_url | relative_url }}">{{ rss.feed_label }}</a>{{ rss.subscribe_suffix }}</p>
-  </section>
+    <div class="side-nav-footer">
+      <a class="side-nav-extra" href="{{ about_url | relative_url }}">{{ sidebar.about }} <span aria-hidden="true">→</span></a>
+      <a class="side-nav-top" href="#top" data-back-top><span aria-hidden="true">↑</span> {{ sidebar.back_to_top }}</a>
+    </div>
+  </nav>
+  <div class="home">
+    <section class="home-hero" data-reveal>
+      <div>
+        <h1>{{ home.hero.name | escape }}</h1>
+        <p class="hero-role">{{ home.hero.role | escape }}</p>
+        <p class="affiliation">{{ home.hero.affiliation | escape }}</p>
+        <p class="hero-bio">{{ home.hero.bio_html }}</p>
+        {% include link-list.html links=home.hero.links icons=true %}
+      </div>
+      {%- assign build_time = site.time | date: "%s" -%}
+      {%- assign avatar_v = site.github.build_revision | default: build_time | url_encode -%}
+      <img class="hero-avatar" width="160" height="160" src="{{ home.hero.avatar | relative_url }}?v={{ avatar_v }}" alt="{{ home.hero.avatar_alt | escape }}">
+    </section>
+    <section class="home-section" id="contributions">
+      <h2 data-reveal>{{ home.contributions_heading }}</h2>
+      <div class="card-grid">
+        {% for item in home.contributions %}
+          <article class="home-card" data-reveal>
+            <span class="tag-pill">{{ item.tag | escape }}</span>
+            <p class="metric">{{ item.metric | escape }}</p>
+            <p class="metric-sub">{{ item.metric_sub | escape }}</p>
+            <h3>{{ item.title | escape }}</h3>
+            <p>{{ item.detail }}</p>
+            {% include link-list.html links=item.links %}
+          </article>
+        {% endfor %}
+      </div>
+      <p class="benchmark-note" data-reveal>{{ home.benchmark_note }}</p>
+    </section>
+    <section class="home-section" id="projects">
+      <h2 data-reveal>{{ home.projects_heading }}</h2>
+      <div class="card-grid">
+        {% for project in home.projects %}
+          <article class="home-card project-card" data-reveal>
+            <span class="tag-pill">{{ project.tag | escape }}</span>
+            <h3>{{ project.name | escape }}</h3>
+            <p>{{ project.description }}</p>
+            {% include link-list.html links=project.links %}
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+    <section class="home-section" id="posts">
+      <h2 data-reveal>{{ page.list_title }}</h2>
+      {% assign posts = site.posts | where: "lang", page_lang %}
+      <ul class="post-list">
+        {% for post in posts %}
+          <li data-reveal>
+            {% include post-meta.html entry=post body=post.content %}
+            <h3><a class="post-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3>
+            {% if site.show_excerpts %}{{ post.excerpt }}{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+      <p class="rss-subscribe" data-reveal>{{ rss.subscribe_prefix }}<a href="{{ rss.feed_url | relative_url }}">{{ rss.feed_label }}</a>{{ rss.subscribe_suffix }}</p>
+    </section>
+  </div>
 </div>

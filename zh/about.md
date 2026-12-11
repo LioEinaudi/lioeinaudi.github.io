@@ -5,7 +5,6 @@ description: 关于赵锦彬（Lio Einaudi）——推理系统工程师，聚�
 permalink: /zh/about/
 lang: zh
 translation_url: /about/
-toc: false
 ---
 
 {%- assign build_time = site.time | date: "%s" -%}
